@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EducaHub | Acesso negado</title>
+<link th:replace="~{fragments/marca :: favicon}">
+<link rel="stylesheet" th:href="@{/css/educahub.css}">
+</head>
+<body class="pagina-auth">
+<main class="auth-card">
+  <a th:replace="~{fragments/marca :: logo}"></a>
+  <div class="kicker">Erro 403</div>
+  <h1>Acesso negado</h1>
+  <p class="welcome">Você não tem permissão para acessar esta página.</p>
+  <a class="btn" th:href="@{/}">Voltar ao início</a>
+</main>
+</body>
+</html>

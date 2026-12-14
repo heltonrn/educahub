@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titulo, conteudo)">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:replace="${titulo}">EducaHub</title>
+<link th:replace="~{fragments/marca :: favicon}">
+<link rel="stylesheet" th:href="@{/css/educahub.css}">
+</head>
+<body>
+<div class="shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+  <button class="backdrop" type="button" aria-label="Fechar menu" hidden></button>
+
+  <main>
+    <header th:replace="~{fragments/topbar :: topbar}"></header>
+    <div th:replace="~{fragments/mensagens :: mensagens}"></div>
+    <section th:replace="${conteudo}"></section>
+  </main>
+</div>
+<script th:src="@{/js/educahub.js}"></script>
+</body>
+</html>

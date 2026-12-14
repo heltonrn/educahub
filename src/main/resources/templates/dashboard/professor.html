@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Dashboard do Professor</title></head>
+<body>
+<section class="content">
+    <div class="heading">
+      <div><div class="kicker">Área do professor</div><h1>Dashboard</h1><p class="welcome">Bem-vindo! Acompanhe o que está acontecendo nas suas turmas.</p>
+      <p class="aviso-exemplo">Dados de exemplo (Fase 0). Os números reais chegam com turmas, materiais e simulados.</p></div>
+      <button class="btn" type="button"><span aria-hidden="true">＋</span>Nova Turma</button>
+    </div>
+
+    <div class="metrics">
+      <article class="metric"><div class="metric-icon tone-green" aria-hidden="true">▣</div><div><small>Minhas Turmas</small><strong>04</strong><em>2 regulares · 2 complementares</em></div></article>
+      <article class="metric"><div class="metric-icon tone-petrol" aria-hidden="true">♙</div><div><small>Total de Alunos</small><strong>128</strong><em>Distribuídos em turmas ativas</em></div></article>
+      <article class="metric"><div class="metric-icon tone-mustard" aria-hidden="true">☑</div><div><small>Simulados Ativos</small><strong>02</strong><em>Disponíveis para realização</em></div></article>
+      <article class="metric"><div class="metric-icon tone-green" aria-hidden="true">☷</div><div><small>Discussões no Fórum</small><strong>12</strong><em>Novas interações recentes</em></div></article>
+    </div>
+
+    <div class="columns">
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">▣</span>Minhas Turmas</h2><a class="more" href="#">Ver todas →</a></div>
+        <a class="row-item" href="#"><i class="row-mark tone-green"></i><div class="row-symbol tone-green" aria-hidden="true">▤</div><div class="row-info"><b>Fundamentos de Banco de Dados</b><small>Turma regular · 32 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="row-item" href="#"><i class="row-mark tone-petrol"></i><div class="row-symbol tone-petrol" aria-hidden="true">⌘</div><div class="row-info"><b>Programação Java</b><small>Turma regular · 28 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="row-item" href="#"><i class="row-mark tone-mustard"></i><div class="row-symbol tone-mustard" aria-hidden="true">✧</div><div class="row-info"><b>Revisão para Avaliações</b><small>Turma complementar · 40 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="row-item" href="#"><i class="row-mark tone-green"></i><div class="row-symbol tone-green" aria-hidden="true">⌗</div><div class="row-info"><b>SQL — Exercícios e Prática</b><small>Turma complementar · 28 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">☑</span>Pendências</h2><span class="tag tone-mustard">3 aguardando</span></div>
+        <a class="row-item" href="#"><div class="row-symbol tone-mustard" aria-hidden="true">♙</div><div class="row-info"><b>Solicitações de matrícula</b><small>3 alunos aguardam aprovação</small></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="row-item" href="#"><div class="row-symbol tone-petrol" aria-hidden="true">▤</div><div class="row-info"><b>Simulados em rascunho</b><small>1 simulado não publicado</small></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="row-item" href="#"><div class="row-symbol tone-green" aria-hidden="true">⚑</div><div class="row-info"><b>Denúncias no fórum</b><small>Nenhuma pendente de análise</small></div><span class="arrow" aria-hidden="true">›</span></a>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">◷</span>Atividades Recentes</h2><a class="more" href="#">Ver histórico</a></div>
+        <div class="feed">
+          <div class="feed-item"><i class="feed-dot"></i><div><b>Material publicado</b><small>Fundamentos de Banco de Dados · há 2 horas</small></div></div>
+          <div class="feed-item"><i class="feed-dot"></i><div><b>Novo tópico no fórum</b><small>Programação Java · há 4 horas</small></div></div>
+          <div class="feed-item"><i class="feed-dot"></i><div><b>Simulado publicado</b><small>Fundamentos de Banco de Dados · ontem</small></div></div>
+          <div class="feed-item"><i class="feed-dot"></i><div><b>Novo comentário</b><small>SQL — Exercícios e Prática · ontem</small></div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="lower">
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">✧</span>Acesso Rápido</h2></div>
+        <div class="shortcuts">
+          <button class="shortcut tone-green" type="button"><span aria-hidden="true">▤</span><b>Enviar Material</b></button>
+          <button class="shortcut tone-petrol" type="button"><span aria-hidden="true">☑</span><b>Criar Simulado</b></button>
+          <button class="shortcut tone-mustard" type="button"><span aria-hidden="true">♙</span><b>Convidar Aluno</b></button>
+          <button class="shortcut tone-green" type="button"><span aria-hidden="true">⚑</span><b>Novo Comunicado</b></button>
+          <button class="shortcut tone-petrol" type="button"><span aria-hidden="true">☷</span><b>Abrir Fórum</b></button>
+        </div>
+      </section>
+    </div>
+    <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+  </section>
+</body>
+</html>

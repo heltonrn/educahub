@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titulo, conteudo)">
+<head><meta charset="UTF-8"><title th:text="${titulo}">EducaHub</title></head>
+<body style="margin:0;padding:0;background:#F3F4F0;font-family:Arial,sans-serif;color:#29332F">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F3F4F0;padding:24px 12px">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#FFFFFF;border:1px solid #DDE3DC;border-radius:14px">
+      <tr><td style="padding:28px">
+        <div style="font-size:18px;font-weight:700;color:#356B58;margin-bottom:24px">EducaHub</div>
+        <h1 style="font-size:22px;margin:0 0 12px" th:text="${titulo}">Título</h1>
+        <div style="font-size:15px;line-height:1.6" th:insert="${conteudo}"></div>
+        <p style="font-size:12px;line-height:1.6;color:#68736D;margin:24px 0 0">
+          Mensagem automática do <a th:href="${urlPublica}" href="#" style="color:#356B58">EducaHub</a>. Não responda este e-mail.
+          O EducaHub nunca pede sua senha por e-mail, telefone ou mensagem.<br>
+          &copy; <span th:text="${ano}">2026</span> EducaHub
+        </p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

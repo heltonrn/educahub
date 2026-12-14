@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="topbar" class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="search"><label class="sr-only" for="busca">Buscar</label><input id="busca" type="search" placeholder="Buscar turmas, materiais e simulados..."></div>
+  <div class="top-right" th:if="${layout != null}">
+
+    <form class="perfil-form" method="post" th:action="@{/visualizacao}"
+          th:if="${#lists.size(layout.perfisDisponiveis) > 1}">
+      <label for="perfil-visualizacao">Visualizando como</label>
+      <select id="perfil-visualizacao" name="perfil" class="perfil-select" data-autosubmit>
+        <option th:each="p : ${layout.perfisDisponiveis}" th:value="${p}" th:text="${p.rotulo}"
+                th:selected="${p == layout.perfilAtual}">Professor</option>
+      </select>
+      <button type="submit" class="perfil-ir">Ir</button>
+    </form>
+
+    <button class="top-icon" type="button" aria-label="Notificações">◔</button>
+    <div class="top-user">
+      <div class="avatar" th:text="${layout.iniciais}">HS</div>
+      <div><b th:text="${layout.nome}">Nome</b><small th:text="${layout.perfilAtual?.rotulo}">Perfil</small></div>
+    </div>
+    <form method="post" th:action="@{/logout}">
+      <button type="submit" class="top-icon sair" aria-label="Sair" title="Sair">⎋</button>
+    </form>
+  </div>
+</header>
+</body>
+</html>

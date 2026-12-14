@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="mensagens" class="mensagens" th:if="${sucesso != null or erro != null}">
+  <div class="alerta alerta-sucesso" role="status" th:if="${sucesso != null}" th:text="${sucesso}">Operação realizada.</div>
+  <div class="alerta alerta-erro" role="alert" th:if="${erro != null}" th:text="${erro}">Algo deu errado.</div>
+</div>
+</body>
+</html>

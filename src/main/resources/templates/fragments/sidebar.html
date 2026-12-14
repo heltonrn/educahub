@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar" class="sidebar" id="sidebar" aria-label="Menu lateral"
+       th:with="perfil=${layout?.perfilAtual?.name()}">
+  <div class="brand"><svg th:replace="~{fragments/marca :: icone('brand-icon')}"></svg><div class="brand-name">Educa<span>Hub</span></div></div>
+  <div>
+    <div class="section-label">Menu principal</div>
+    <nav class="nav" aria-label="Menu principal">
+      <a th:href="@{/}" th:classappend="${perfilPagina != null} ? 'active'"
+         th:attr="aria-current=${perfilPagina != null} ? 'page'"><span class="ico" aria-hidden="true">▦</span>Dashboard</a>
+
+      <th:block th:if="${perfil == 'ADMIN'}">
+        <a href="#"><span class="ico" aria-hidden="true">♙</span>Usuários e Professores</a>
+        <a href="#"><span class="ico" aria-hidden="true">▱</span>Banco de Questões</a>
+        <a href="#"><span class="ico" aria-hidden="true">⚑</span>Curadoria</a>
+        <a href="#"><span class="ico" aria-hidden="true">◔</span>Auditoria</a>
+        <a href="#"><span class="ico" aria-hidden="true">⚙</span>Configurações da Plataforma</a>
+      </th:block>
+
+      <th:block th:if="${perfil == 'PROFESSOR' or perfil == 'ASSISTENTE'}">
+        <a href="#"><span class="ico" aria-hidden="true">▣</span>Minhas Turmas</a>
+        <a href="#"><span class="ico" aria-hidden="true">▤</span>Materiais</a>
+        <a href="#"><span class="ico" aria-hidden="true">☑</span>Simulados</a>
+        <a th:if="${perfil == 'PROFESSOR'}" href="#"><span class="ico" aria-hidden="true">▱</span>Banco de Questões</a>
+        <a href="#"><span class="ico" aria-hidden="true">☷</span>Fórum</a>
+        <a href="#"><span class="ico" aria-hidden="true">⚑</span>Comunicados</a>
+        <a href="#"><span class="ico" aria-hidden="true">♙</span>Solicitações</a>
+      </th:block>
+
+      <th:block th:if="${perfil == 'ALUNO'}">
+        <a href="#"><span class="ico" aria-hidden="true">▣</span>Minhas Turmas</a>
+        <a href="#"><span class="ico" aria-hidden="true">▤</span>Materiais</a>
+        <a href="#"><span class="ico" aria-hidden="true">☑</span>Simulados</a>
+        <a href="#"><span class="ico" aria-hidden="true">◷</span>Meus Resultados</a>
+        <a href="#"><span class="ico" aria-hidden="true">☷</span>Fórum</a>
+      </th:block>
+
+      <a href="#"><span class="ico" aria-hidden="true">◔</span>Notificações</a>
+    </nav>
+  </div>
+  <div class="side-bottom">
+    <div class="section-label">Preferências</div>
+    <nav class="nav" aria-label="Preferências">
+      <a href="#"><span class="ico" aria-hidden="true">♙</span>Meu Perfil</a>
+    </nav>
+    <div class="help-box"><b>Educar é compartilhar.</b><p>Organize suas aulas, acompanhe suas turmas e incentive novas descobertas.</p></div>
+    <div class="user-mini" th:if="${layout != null}">
+      <div class="avatar" th:text="${layout.iniciais}">HS</div>
+      <div><b th:text="${layout.nome}">Nome</b><small th:text="${layout.perfilAtual?.rotulo}">Perfil</small></div>
+    </div>
+  </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Marca do EducaHub (ícone do livro aberto). Fragmentos reutilizados no layout, no login e nas páginas de erro. -->
+
+<!-- Ícone verde, para fundo claro -->
+<svg th:fragment="icone(classe)" th:class="${classe}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#356B58"/><path d="M24 19c-4-3-9-3.6-13-2.2v16c4-1.4 9-.8 13 2.2z" fill="#FFFFFF"/><path d="M24 19c4-3 9-3.6 13-2.2v16c-4-1.4-9-.8-13 2.2z" fill="#E3EEE7"/><circle cx="24" cy="11" r="3.6" fill="#C99A43"/></svg>
+
+<!-- Logotipo completo, para fundo claro -->
+<a th:fragment="logo" class="logo" th:href="@{/}" aria-label="EducaHub">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#356B58"/><path d="M24 19c-4-3-9-3.6-13-2.2v16c4-1.4 9-.8 13 2.2z" fill="#FFFFFF"/><path d="M24 19c4-3 9-3.6 13-2.2v16c-4-1.4-9-.8-13 2.2z" fill="#E3EEE7"/><circle cx="24" cy="11" r="3.6" fill="#C99A43"/></svg>
+  <span class="logo-name">Educa<span>Hub</span></span>
+</a>
+
+<!-- Logotipo completo, para fundo verde -->
+<a th:fragment="logo-escuro" class="logo on-dark" th:href="@{/}" aria-label="EducaHub">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#FFFFFF"/><path d="M24 19c-4-3-9-3.6-13-2.2v16c4-1.4 9-.8 13 2.2z" fill="#356B58"/><path d="M24 19c4-3 9-3.6 13-2.2v16c-4-1.4-9-.8-13 2.2z" fill="#426A73"/><circle cx="24" cy="11" r="3.6" fill="#C99A43"/></svg>
+  <span class="logo-name">Educa<span>Hub</span></span>
+</a>
+
+<!-- Favicon -->
+<link th:fragment="favicon" rel="icon" type="image/svg+xml" th:href="@{/img/educahub-icone.svg}">
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Teste de envio', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">Este é um e-mail de teste do EducaHub. Se ele chegou, o envio de e-mail está funcionando.</p>
+  <p style="margin:0;color:#68736D;font-size:13px">Enviado em <span th:text="${enviadoEm}">14/12/2026 às 18:00:00</span>.</p>
+</div>
+</body>
+</html>
