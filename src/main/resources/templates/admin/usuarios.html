@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Usuários</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Administrador</div><h1>Usuários</h1>
+      <p class="welcome">Todas as contas da plataforma. Abra uma conta para ver o histórico, desativar ou reativar.</p></div>
+    <div class="acoes-form">
+      <a class="btn btn-secundario" th:href="@{/admin/convites}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-plus')}"></svg></span>Convidar Professor</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('search')}"></svg></span>Filtrar Usuários</h2>
+    <form method="get" th:action="@{/admin/usuarios}" class="form-grade form-grade-4">
+      <div class="field">
+        <label for="f-busca">Nome ou E-mail</label>
+        <input class="input" id="f-busca" name="busca" type="search" maxlength="100" th:value="${busca}">
+      </div>
+      <div class="field">
+        <label for="f-grupo">Acesso</label>
+        <select class="input" id="f-grupo" name="grupo">
+          <option value="TODOS" th:selected="${grupo.name() == 'TODOS'}">Todos</option>
+          <option value="ADMIN" th:selected="${grupo.name() == 'ADMIN'}">Administradores</option>
+          <option value="PROFESSOR" th:selected="${grupo.name() == 'PROFESSOR'}">Professores</option>
+          <option value="ALUNO" th:selected="${grupo.name() == 'ALUNO'}">Alunos</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-situacao">Situação</label>
+        <select class="input" id="f-situacao" name="situacao">
+          <option value="">Todas</option>
+          <option value="ATIVO" th:selected="${situacao?.name() == 'ATIVO'}">Ativas</option>
+          <option value="INATIVO" th:selected="${situacao?.name() == 'INATIVO'}">Desativadas</option>
+        </select>
+      </div>
+      <div class="field filtro-botao"><button class="btn" type="submit">Filtrar</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('users')}"></svg></span>Contas</h2>
+    <p class="tabela-vazia" th:if="${pagina.empty}">Nenhuma conta com esses filtros.</p>
+    <div class="tabela-wrap" th:unless="${pagina.empty}">
+      <table class="tabela">
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Acesso</th><th>Situação</th><th>Último Acesso</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+          <tr th:each="u : ${pagina.content}">
+            <td><b th:text="${u.nome}">Ana</b></td>
+            <td th:text="${u.email}">ana@exemplo.com</td>
+            <td>
+              <span th:if="${u.papeis.isEmpty()}">Aluno</span>
+              <th:block th:each="p, it : ${u.papeis}"><span th:text="${p.name() == 'ADMIN'} ? 'Administrador' : 'Professor'">Professor</span><span th:unless="${it.last}">, </span></th:block>
+            </td>
+            <td>
+              <span class="tag tone-green" th:if="${u.ativo}">Ativa</span>
+              <span class="tag tone-plum" th:unless="${u.ativo}" th:text="|Desativada ${u.motivoDesativacao?.rotulo ?: ''}|">Desativada</span>
+            </td>
+            <td th:text="${u.ultimoAcessoEm != null} ? ${#temporals.format(u.ultimoAcessoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+            <td><a class="btn btn-sm btn-secundario" th:href="@{/admin/usuarios/{id}(id=${u.id})}">Abrir</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <nav th:replace="~{fragments/paginacao :: paginacao(${pagina}, ${#strings.isEmpty(busca) and situacao == null and grupo.name() == 'TODOS'} ? '/admin/usuarios' : '/admin/usuarios?busca=' + ${#uris.escapeQueryParam(busca ?: '')} + '&grupo=' + ${grupo} + '&situacao=' + ${situacao ?: ''})}"></nav>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

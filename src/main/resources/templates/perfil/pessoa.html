@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Cartão</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Pessoas</div><h1 th:text="${cartao.nome}">Nome</h1>
+      <p class="welcome">Cartão de apresentação no EducaHub.</p></div>
+  </div>
+  <div class="cartao-pagina"><article th:replace="~{fragments/cartao :: cartao(${cartao})}"></article></div>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

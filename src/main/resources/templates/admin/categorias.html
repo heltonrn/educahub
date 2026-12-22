@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Categorias de Questões</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Administração</div><h1>Categorias de Questões</h1>
+      <p class="welcome">Árvore única, usada por todos os professores. Professores criam categorias; aqui você renomeia, move e exclui.</p></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Categoria</h2>
+    <form method="post" th:action="@{/admin/categorias}" class="form-grade">
+      <div class="field"><label for="nova-nome">Nome</label><input class="input" id="nova-nome" name="nome" maxlength="100" required></div>
+      <div class="field">
+        <label for="nova-pai">Dentro de</label>
+        <select class="input" id="nova-pai" name="paiId">
+          <option value="">(Nenhuma: Categoria Principal)</option>
+          <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}">Categoria</option>
+        </select>
+      </div>
+      <div class="acoes-form"><button class="btn btn-sm" type="submit">Criar Categoria</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('folder-tree')}"></svg></span>Árvore <small class="contagem" th:text="'(' + ${#lists.size(arvore)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(arvore)}">Nenhuma categoria ainda.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(arvore)}">
+      <table class="tabela tabela-categorias">
+        <thead><tr><th>Categoria</th><th>Questões</th><th>Renomear</th><th>Mover para</th><th><span class="sr-only">Excluir</span></th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${arvore}">
+          <td><span class="recuo" th:classappend="'nivel-' + ${c.nivel > 5 ? 5 : c.nivel}" th:text="${c.nome}">Banco de Dados</span></td>
+          <td th:text="${usos[c.id]} ?: 0">0</td>
+          <td>
+            <form method="post" class="form-linha" th:action="@{/admin/categorias/{id}/renomear(id=${c.id})}">
+              <label class="sr-only" th:for="'nome-' + ${c.id}" th:text="'Novo nome de ' + ${c.nome}">Novo nome</label>
+              <input class="input input-sm" th:id="'nome-' + ${c.id}" name="nome" maxlength="100" th:value="${c.nome}" required>
+              <button class="btn btn-sm btn-secundario" type="submit">Salvar</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" class="form-linha" th:action="@{/admin/categorias/{id}/mover(id=${c.id})}">
+              <label class="sr-only" th:for="'pai-' + ${c.id}" th:text="'Mover ' + ${c.nome} + ' para'">Mover para</label>
+              <select class="input input-sm" th:id="'pai-' + ${c.id}" name="paiId">
+                <option value="" th:selected="${c.paiId == null}">(Principal)</option>
+                <option th:each="o : ${arvore}" th:if="${o.id != c.id}" th:value="${o.id}" th:text="${o.comRecuo()}" th:selected="${o.id == c.paiId}">Categoria</option>
+              </select>
+              <button class="btn btn-sm btn-secundario" type="submit">Mover</button>
+            </form>
+          </td>
+          <td><div class="acoes">
+            <form method="post" th:action="@{/admin/categorias/{id}/excluir(id=${c.id})}" th:if="${!c.temFilhas and (usos[c.id] == null)}">
+              <button class="btn btn-sm btn-perigo" type="submit">Excluir</button></form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dica">Só dá para excluir categoria sem subcategorias e sem questões. Mover para dentro de uma subcategoria dela mesma é recusado.</p>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

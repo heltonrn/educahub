@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Conta do Usuário</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a th:href="@{/admin/usuarios}">Usuários</a></div><h1 th:text="${usuario.nome}">Ana</h1>
+      <p class="welcome" th:text="${usuario.email}">ana@exemplo.com</p></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user')}"></svg></span>Dados da Conta</h2>
+    <dl class="dados">
+      <dt>Acesso</dt>
+      <dd><span th:if="${usuario.papeis.isEmpty()}">Aluno</span><th:block th:each="p, it : ${usuario.papeis}"><span th:text="${p.name() == 'ADMIN'} ? 'Administrador' : 'Professor'">Professor</span><span th:unless="${it.last}">, </span></th:block></dd>
+      <dt>Situação</dt>
+      <dd>
+        <span class="tag tone-green" th:if="${usuario.ativo}">Ativa</span>
+        <span class="tag tone-plum" th:unless="${usuario.ativo}" th:text="|Desativada ${usuario.motivoDesativacao?.rotulo ?: ''}|">Desativada</span>
+        <span th:if="${usuario.desativadaEm != null}" th:text="| em ${#temporals.format(usuario.desativadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}|"></span>
+      </dd>
+      <dt>Conta Criada em</dt><dd th:text="${#temporals.format(usuario.criadoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">01/12/2026</dd>
+      <dt>Último Acesso</dt><dd th:text="${usuario.ultimoAcessoEm != null} ? ${#temporals.format(usuario.ultimoAcessoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : 'Nunca entrou'">—</dd>
+    </dl>
+    <p class="panel-intro">Desativar não apaga nada: matrículas, conteúdos e resultados ficam guardados. Desativar uma conta é diferente de desligar um aluno de uma turma.</p>
+  </section>
+
+  <section class="panel zona-perigo" th:if="${usuario.ativo and !proprio and !usuario.temPapel(T(volvet.educahub.identidade.usuario.Papel).ADMIN)}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-x')}"></svg></span>Desativar Conta</h2>
+    <p class="panel-intro">A pessoa perde o acesso na hora e deixa de receber e-mails informativos. Só a administração poderá reativar.</p>
+    <details>
+      <summary class="btn btn-perigo">Desativar Esta Conta</summary>
+      <form class="form-grade" method="post" th:action="@{/admin/usuarios/{id}/desativar(id=${usuario.id})}">
+        <div class="field campo-largo">
+          <label for="justificativa">Motivo <small>(de 10 a 500 caracteres; fica no histórico)</small></label>
+          <textarea class="input" id="justificativa" name="justificativa" rows="3" minlength="10" maxlength="500" required></textarea>
+        </div>
+        <div class="acoes-form"><button class="btn btn-perigo-cheio" type="submit">Confirmar Desativação</button></div>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel" th:unless="${usuario.ativo}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-round-check')}"></svg></span>Reativar Conta</h2>
+    <th:block th:if="${usuario.motivoDesativacao?.name() == 'ADMINISTRATIVA'}">
+      <p class="panel-intro">A conta volta como estava, com o mesmo histórico. As matrículas seguem as regras de cada turma.</p>
+      <form method="post" th:action="@{/admin/usuarios/{id}/reativar(id=${usuario.id})}">
+        <button class="btn" type="submit">Reativar Conta</button>
+      </form>
+    </th:block>
+    <p class="panel-intro" th:unless="${usuario.motivoDesativacao?.name() == 'ADMINISTRATIVA'}">
+      A própria pessoa desativou esta conta. Ela volta quando aceitar o convite de um professor para uma turma.</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Histórico da Conta</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(historico)}">Nenhuma desativação ou reativação.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(historico)}">
+      <table class="tabela">
+        <thead><tr><th>Data</th><th>Ação</th><th>Como</th><th>Por</th><th>Motivo</th></tr></thead>
+        <tbody>
+          <tr th:each="h : ${historico}">
+            <td th:text="${#temporals.format(h.feitaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">01/12/2026</td>
+            <td><span class="tag" th:classappend="${h.desativacao} ? 'tone-plum' : 'tone-green'" th:text="${h.desativacao} ? 'Desativada' : 'Reativada'">Desativada</span></td>
+            <td th:text="${h.rotuloMotivo}">Pela Administração</td>
+            <td th:text="${nomes[h.feitaPor]} ?: '—'">Admin</td>
+            <td th:text="${h.justificativa} ?: '—'">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

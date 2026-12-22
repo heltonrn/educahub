@@ -5,12 +5,28 @@
 <body>
 <section class="content">
   <div class="heading">
-    <div><div class="kicker">Área do aluno</div><h1>Dashboard</h1>
+    <div><div class="kicker">Área do Aluno</div><h1>Dashboard</h1>
       <p class="welcome">Suas turmas, materiais novos, simulados disponíveis e resultados.</p></div>
   </div>
-  <section class="panel em-construcao">
-    <h2 class="panel-title"><span aria-hidden="true">✧</span>Em construção</h2>
-    <p>Este painel será montado nas próximas fases. O layout, o menu e o seletor "Visualizando como" já funcionam.</p>
+  <section class="panel">
+    <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Minhas Turmas</h2><a class="more" th:href="@{/aluno/turmas}">Ver Todas <svg th:replace="~{fragments/icone :: icone('arrow-right')}"></svg></a></div>
+    <p class="tabela-vazia" th:if="${minhasTurmas == null or #lists.isEmpty(minhasTurmas)}">Você ainda não está em nenhuma turma.</p>
+    <th:block th:if="${minhasTurmas != null}">
+      <a class="row-item" th:each="t : ${minhasTurmas}" th:href="@{/aluno/turmas/{id}(id=${t.id})}">
+        <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+        <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+        <div class="row-info"><b th:text="${t.nome}">Turma</b><small><span th:text="${t.disciplina}">Disciplina</span><span th:unless="${t.ativa}"> · Encerrada</span></small></div>
+        <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+      </a>
+    </th:block>
+  </section>
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Simulados</h2>
+    <p class="panel-intro">Os simulados publicados pelos professores e as suas notas ficam reunidos em um só lugar.</p>
+    <div class="acoes-form">
+      <a class="btn btn-sm" th:href="@{/aluno/simulados}">Ver Simulados</a>
+      <a class="btn btn-sm btn-secundario" th:href="@{/aluno/simulados} + '#resultados'">Meus Resultados</a>
+    </div>
   </section>
   <div class="foot">EducaHub · Ambiente de aprendizagem</div>
 </section>

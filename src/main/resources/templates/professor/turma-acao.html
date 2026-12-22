@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Confirmar</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1 th:switch="${acao}">
+        <span th:case="'aprovar-todas'">Aprovar Todas as Solicitações</span>
+        <span th:case="'desligar'">Desligar Aluno</span>
+        <span th:case="'encerrar'">Encerrar Turma</span>
+      </h1></div>
+  </div>
+
+  <section class="panel confirmacao" th:if="${acao == 'aprovar-todas'}">
+    <p>Você vai aprovar <b th:text="${#lists.size(pendentes)}">3</b> solicitação(ões). Cada aluno recebe um e-mail de aprovação.</p>
+    <ul class="lista-simples"><li th:each="l : ${pendentes}"><b th:text="${l.nome}">Ana</b> · <span th:text="${l.email}">ana@exemplo.com</span></li></ul>
+    <form method="post" th:action="@{/professor/turmas/{id}/aprovar-todas(id=${turma.id})}">
+      <label class="check"><input type="checkbox" name="confirmo" value="true" required> Conferi a lista e quero aprovar todas</label>
+      <div class="acoes-form">
+        <button class="btn" type="submit">Aprovar Todas</button>
+        <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}(id=${turma.id})}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel confirmacao" th:if="${acao == 'desligar'}">
+    <p>Desligar <b th:text="${linha.nome}">Ana</b> (<span th:text="${linha.email}">ana@exemplo.com</span>) da turma. A pessoa perde o acesso a esta turma na hora; a conta e as outras turmas continuam. O histórico fica preservado.</p>
+    <form method="post" th:action="@{/professor/turmas/{id}/matriculas/{m}/desligar(id=${turma.id},m=${linha.matricula.id})}">
+      <div class="field">
+        <label for="motivo">Motivo</label>
+        <select class="input" id="motivo" name="motivo" required>
+          <option value="">Escolha…</option>
+          <option th:each="m : ${motivos}" th:value="${m}" th:text="${m.rotulo}">Motivo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="comentario">Comentário <span class="dica">(opcional)</span></label>
+        <textarea class="input textarea" id="comentario" name="comentario" maxlength="1000" rows="3"></textarea>
+      </div>
+      <div class="acoes-form">
+        <button class="btn btn-perigo-cheio" type="submit">Desligar Aluno</button>
+        <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}(id=${turma.id})}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel confirmacao" th:if="${acao == 'encerrar'}">
+    <p><b>Esta ação é definitiva.</b> A turma não poderá ser reaberta, nada mais poderá ser alterado, solicitações pendentes serão canceladas e o link e os convites deixarão de valer. Os alunos mantêm acesso de consulta.</p>
+    <form method="post" th:action="@{/professor/turmas/{id}/encerrar(id=${turma.id})}">
+      <div class="field">
+        <label for="nomeConfirmacao">Para confirmar, digite o nome da turma: <b th:text="${turma.nome}">Turma</b></label>
+        <input class="input" id="nomeConfirmacao" name="nomeConfirmacao" autocomplete="off" required>
+      </div>
+      <div class="acoes-form">
+        <button class="btn btn-perigo-cheio" type="submit">Encerrar Definitivamente</button>
+        <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}(id=${turma.id})}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

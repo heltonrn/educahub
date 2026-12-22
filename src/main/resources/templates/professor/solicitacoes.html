@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Solicitações</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Professor</div><h1>Solicitações de Matrícula</h1>
+      <p class="welcome">Pedidos aguardando sua aprovação, em todas as suas turmas.</p></div>
+  </div>
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(pendentes)}">Nenhuma solicitação aguardando.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(pendentes)}">
+      <table class="tabela">
+        <thead><tr><th>Turma</th><th>Aluno</th><th>E-mail</th><th>Pedido em</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${pendentes}" th:with="t=${turmas[l.matricula.turmaId]}">
+          <td><a class="more" th:href="@{/professor/turmas/{id}(id=${t.id})}" th:text="${t.nome}">Turma</a></td>
+          <td th:text="${l.nome}">Ana</td>
+          <td th:text="${l.email}">ana@exemplo.com</td>
+          <td th:text="${#temporals.format(l.matricula.solicitadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12</td>
+          <td><div class="acoes">
+            <form method="post" th:action="@{/professor/turmas/{id}/matriculas/{m}/aprovar(id=${t.id},m=${l.matricula.id})}">
+              <input type="hidden" name="voltar" value="solicitacoes">
+              <button class="btn btn-sm" type="submit">Aprovar</button>
+            </form>
+            <details class="recusar">
+              <summary class="btn btn-sm btn-perigo">Recusar</summary>
+              <form method="post" th:action="@{/professor/turmas/{id}/matriculas/{m}/recusar(id=${t.id},m=${l.matricula.id})}">
+                <input type="hidden" name="voltar" value="solicitacoes">
+                <input class="input" name="motivo" maxlength="500" placeholder="Motivo (opcional)" aria-label="Motivo">
+                <button class="btn btn-sm btn-perigo" type="submit">Confirmar Recusa</button>
+              </form>
+            </details>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+</body>
+</html>

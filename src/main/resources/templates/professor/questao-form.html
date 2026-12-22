@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Questão</title></head>
+<body>
+<section class="content" th:with="edicao=${questao != null}, bb=${bancoBase ?: '/professor/questoes'}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{${bb}}" th:text="${bancoNome ?: 'Banco de Questões'}">Banco de Questões</a></div>
+      <h1 th:text="${edicao} ? 'Editar Questão' : 'Nova Questão'">Nova Questão</h1>
+      <p class="welcome">Múltipla escolha com uma única alternativa correta. Preencha de 2 a 6 alternativas; as linhas em branco são ignoradas.</p></div>
+  </div>
+
+  <div class="alerta alerta-aviso" th:if="${edicao and questao.geral and questao.origemQuestaoId != null}">
+    Esta é a cópia promovida ao banco geral. Alterá-la não muda a questão original do professor.
+  </div>
+  <div class="alerta alerta-aviso" th:if="${edicao and !questao.geral and questao.curadoria.name() == 'PROMOVIDA'}">
+    Esta questão foi promovida ao banco geral. A cópia de lá é independente: suas alterações aqui não chegam nela.
+  </div>
+
+  <div class="alerta alerta-aviso" th:if="${edicao and usada}">
+    Esta questão já foi usada em simulado. A edição vale para as próximas tentativas; as tentativas já feitas guardam a versão que o aluno viu.
+  </div>
+
+  <section class="panel">
+    <form method="post" class="form-grade"
+          th:action="${edicao} ? @{${bb} + '/' + ${questao.id} + '/editar'} : @{${bb}}">
+      <div class="field">
+        <label for="categoriaId">Categoria</label>
+        <select class="input" id="categoriaId" name="categoriaId" required>
+          <option value="">Escolha…</option>
+          <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}" th:selected="${c.id == form.categoriaId}">Categoria</option>
+        </select>
+        <small class="dica" th:if="${#lists.isEmpty(arvore)}">Ainda não há categorias. Crie uma na tela do Banco de Questões.</small>
+      </div>
+      <div class="field">
+        <span class="rotulo-campo" id="rotulo-dificuldade">Dificuldade</span>
+        <div class="opcoes-linha" role="radiogroup" aria-labelledby="rotulo-dificuldade">
+          <label class="check" th:each="d : ${dificuldades}">
+            <input type="radio" name="dificuldade" th:value="${d}" th:checked="${d == form.dificuldade}" required> <span th:text="${d.rotulo}">Fácil</span></label>
+        </div>
+      </div>
+
+      <div class="field campo-largo">
+        <label for="enunciado" id="enunciado-rotulo">Enunciado</label>
+        <div class="editor" data-editor="enunciado" hidden>
+          <div class="editor-barra" role="toolbar" aria-label="Formatação">
+            <button type="button" data-cmd="bold" title="Negrito" aria-label="Negrito"><b>N</b></button>
+            <button type="button" data-cmd="italic" title="Itálico" aria-label="Itálico"><i>I</i></button>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista" aria-label="Lista com marcadores"><svg th:replace="~{fragments/icone :: icone('list')}"></svg></button>
+            <button type="button" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada">1.</button>
+            <button type="button" data-cmd="createLink" title="Link" aria-label="Inserir link"><svg th:replace="~{fragments/icone :: icone('link')}"></svg></button>
+            <button type="button" data-cmd="removeFormat" title="Limpar formatação" aria-label="Limpar formatação"><svg th:replace="~{fragments/icone :: icone('eraser')}"></svg></button>
+          </div>
+          <div class="editor-area editor-curto input" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="enunciado-rotulo"></div>
+        </div>
+        <textarea class="input textarea" id="enunciado" name="enunciado" rows="5" th:text="${form.enunciado}"></textarea>
+      </div>
+
+      <fieldset class="campo-largo alternativas-form">
+        <legend>Alternativas <span class="dica">(marque a correta)</span></legend>
+        <div class="alternativa-linha" th:each="texto, st : ${form.alternativas}">
+          <label class="alt-correta-escolha" th:title="'Marcar ' + ${#strings.substring('ABCDEF', st.index, st.index + 1)} + ' como correta'">
+            <input type="radio" name="correta" th:value="${st.index}" th:checked="${form.correta != null and form.correta == st.index}">
+            <span class="sr-only" th:text="'Alternativa ' + ${#strings.substring('ABCDEF', st.index, st.index + 1)} + ' é a correta'">Correta</span>
+          </label>
+          <label class="alt-letra" th:for="'alt-' + ${st.index}" th:text="${#strings.substring('ABCDEF', st.index, st.index + 1)} + ')'">A)</label>
+          <input class="input" th:id="'alt-' + ${st.index}" name="alternativas" maxlength="1000" th:value="${texto}"
+                 th:placeholder="${st.index < 2} ? 'Obrigatória' : 'Opcional'">
+        </div>
+      </fieldset>
+
+      <div class="field campo-largo">
+        <label for="justificativa">Justificativa <span class="dica">(opcional, o aluno vê ao finalizar)</span></label>
+        <textarea class="input textarea" id="justificativa" name="justificativa" rows="3" maxlength="4000" th:text="${form.justificativa}"></textarea>
+      </div>
+
+      <div class="acoes-form">
+        <button class="btn" type="submit" name="acao" value="salvar">Salvar Questão</button>
+        <button class="btn btn-secundario" type="submit" name="acao" value="outra" th:unless="${edicao}">Salvar e Criar Outra</button>
+        <a class="btn btn-secundario" th:href="@{${bb}}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

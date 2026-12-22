@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Banco Geral de Questões</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Administração</div><h1>Banco Geral de Questões</h1>
+      <p class="welcome">Questões da plataforma, disponíveis para todos os professores montarem simulados. Entram aqui pela curadoria (cópia de uma questão de professor) ou criadas direto por você.</p></div>
+    <div class="acoes-form">
+      <a class="btn btn-secundario" th:href="@{/admin/curadoria}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>Curadoria
+        <span class="tag tone-mustard" th:if="${resumo.naoRevisadas > 0}" th:text="${resumo.naoRevisadas}">3</span></a>
+      <a class="btn" th:href="@{/admin/questoes/nova(categoria=${filtro.categoriaId})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Questão</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('search')}"></svg></span>Filtrar Questões</h2>
+    <form method="get" th:action="@{/admin/questoes}" class="form-grade form-grade-3">
+      <div class="field">
+        <label for="f-categoria">Categoria</label>
+        <select class="input" id="f-categoria" name="categoria">
+          <option value="">Todas</option>
+          <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}" th:selected="${c.id == filtro.categoriaId}">Categoria</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-dificuldade">Dificuldade</label>
+        <select class="input" id="f-dificuldade" name="dificuldade">
+          <option value="">Todas</option>
+          <option th:each="d : ${dificuldades}" th:value="${d}" th:text="${d.rotulo}" th:selected="${d == filtro.dificuldade}">Fácil</option>
+        </select>
+      </div>
+      <div class="field filtro-botao">
+        <label class="check"><input type="checkbox" name="arquivadas" value="true" th:checked="${filtro.arquivadas}"> Ver Arquivadas</label>
+      </div>
+      <div class="acoes-form">
+        <button class="btn btn-sm" type="submit">Filtrar</button>
+        <a class="btn btn-sm btn-secundario" th:href="@{/admin/questoes}">Limpar</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>
+      <th:block th:text="${filtro.arquivadas} ? 'Questões Arquivadas' : 'Questões'">Questões</th:block>
+      <small class="contagem" th:text="'(' + ${#lists.size(questoes)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(questoes)}"
+       th:text="${filtro.arquivadas} ? 'Nenhuma questão arquivada com esses filtros.' : 'Nenhuma questão com esses filtros. Promova questões na curadoria ou crie uma em &quot;Nova Questão&quot;.'">Nenhuma questão.</p>
+
+    <article class="questao-item" th:each="q : ${questoes}" th:id="'questao-' + ${q.id}">
+      <div class="questao-meta">
+        <span class="tag tone-petrol" th:text="${caminhos[q.categoriaId]}">Banco de Dados › SQL</span>
+        <span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span>
+        <span class="dica" th:if="${q.origemProfessorId != null}" th:text="'Origem: ' + ${autores[q.origemProfessorId] ?: 'professor'}">Origem: Prof.ª Marina</span>
+        <span class="dica" th:if="${q.origemProfessorId == null}">Criada no banco geral</span>
+        <span class="situacao situacao-VENCIDO" th:if="${q.arquivada}">Arquivada</span>
+      </div>
+      <th:block th:replace="~{fragments/questao :: corpo(${q})}"></th:block>
+      <div class="acoes-linha">
+        <a class="btn btn-sm btn-secundario" th:href="@{/admin/questoes/{q}/editar(q=${q.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('pencil')}"></svg></span>Editar</a>
+        <form method="post" th:action="@{/admin/questoes/{q}/arquivar(q=${q.id})}">
+          <input type="hidden" name="arquivar" th:value="${!q.arquivada}">
+          <button class="btn btn-sm btn-secundario" type="submit">
+            <span aria-hidden="true" th:if="${q.arquivada}"><svg th:replace="~{fragments/icone :: icone('archive-restore')}"></svg></span>
+            <span aria-hidden="true" th:unless="${q.arquivada}"><svg th:replace="~{fragments/icone :: icone('archive')}"></svg></span>
+            <th:block th:text="${q.arquivada} ? 'Reativar' : 'Arquivar'">Arquivar</th:block></button>
+        </form>
+        <form method="post" th:action="@{/admin/questoes/{q}/excluir(q=${q.id})}" th:unless="${q.arquivada}">
+          <button class="btn btn-sm btn-perigo" type="submit"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('trash-2')}"></svg></span>Excluir</button>
+        </form>
+      </div>
+    </article>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Turma</title></head>
+<body>
+<section class="content" th:with="edicao=${turma != null}">
+  <div class="heading">
+    <div><div class="kicker">Minhas Turmas</div><h1 th:text="${edicao} ? 'Editar Turma' : (${tipo.name() == 'COMPLEMENTAR'} ? 'Nova Turma Complementar' : 'Nova Turma Regular')">Nova Turma Regular</h1>
+      <p class="welcome" th:unless="${tipo.name() == 'COMPLEMENTAR'}">Turma de disciplina curricular: o ingresso de alunos sempre depende da sua aprovação.</p>
+      <p class="welcome" th:if="${tipo.name() == 'COMPLEMENTAR'}">Turma de reforço ou aprofundamento: quem tem conta entra na hora pelo link, sai quando quiser e pode ser bloqueado.</p></div>
+  </div>
+  <section class="panel">
+    <form class="form-turma form-grade" method="post"
+          th:action="${edicao} ? @{/professor/turmas/{id}/editar(id=${turma.id})} : @{/professor/turmas}">
+      <input type="hidden" name="tipo" th:value="${tipo}" th:unless="${edicao}">
+      <div class="field">
+        <label for="nome">Nome da Turma</label>
+        <input class="input" id="nome" name="nome" maxlength="150" th:value="${form.nome}" placeholder="Ex.: Banco de Dados — Noturno" required>
+      </div>
+      <div class="field">
+        <label for="disciplina" th:text="${tipo.name() == 'COMPLEMENTAR'} ? 'Disciplina ou Tema' : 'Disciplina'">Disciplina</label>
+        <input class="input" id="disciplina" name="disciplina" maxlength="150" th:value="${form.disciplina}" placeholder="Ex.: Fundamentos de Banco de Dados" required>
+      </div>
+      <div class="field">
+        <label for="codigo">Código ou Semestre <span class="dica">(opcional)</span></label>
+        <input class="input" id="codigo" name="codigo" maxlength="30" th:value="${form.codigo}" placeholder="Ex.: 2027/1">
+      </div>
+      <fieldset class="field cores">
+        <legend>Cor de Destaque</legend>
+        <label class="cor" th:each="c : ${cores}">
+          <input type="radio" name="cor" th:value="${c}" th:checked="${form.cor == c}">
+          <span class="cor-amostra" th:classappend="${c.classe}" aria-hidden="true"></span>
+          <span th:text="${c.rotulo}">Verde</span>
+        </label>
+      </fieldset>
+      <div class="field campo-largo">
+        <label for="descricao">Descrição <span class="dica">(opcional)</span></label>
+        <textarea class="input textarea" id="descricao" name="descricao" maxlength="2000" rows="4" th:text="${form.descricao}"></textarea>
+      </div>
+      <fieldset class="field campo-largo">
+        <legend class="rotulo-campo">E-mails aos Alunos</legend>
+        <div class="opcoes-linha opcoes-quebra">
+          <label class="check"><input type="checkbox" name="novoMaterial" value="true" th:checked="${emails.novoMaterial}"> Novo Material</label>
+          <label class="check"><input type="checkbox" name="materialAlterado" value="true" th:checked="${emails.materialAlterado}"> Material Alterado</label>
+          <label class="check"><input type="checkbox" name="novoSimulado" value="true" th:checked="${emails.novoSimulado}"> Novo Simulado</label>
+          <label class="check"><input type="checkbox" name="novoComunicado" value="true" th:checked="${emails.novoComunicado}"> Novo Comunicado</label>
+          <label class="check"><input type="checkbox" name="novaPublicacao" value="true" th:checked="${emails.novaPublicacao}"> Nova Discussão no Fórum</label>
+          <label class="check"><input type="checkbox" name="novoComentario" value="true" th:checked="${emails.novoComentario}"> Resposta no Fórum</label>
+        </div>
+        <small class="dica">Vale só para os alunos ativos. Os avisos no sino da plataforma chegam sempre; aqui você escolhe o que também vai por e-mail. Convites e decisões de matrícula são enviados sempre.</small>
+      </fieldset>
+      <div class="acoes-form">
+        <button class="btn" type="submit" th:text="${edicao} ? 'Salvar' : 'Criar Turma'">Criar Turma</button>
+        <a class="btn btn-secundario" th:href="${edicao} ? @{/professor/turmas/{id}(id=${turma.id})} : @{/professor/turmas}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

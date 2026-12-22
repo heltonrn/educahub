@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Novo Acesso no EducaHub', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">Sua conta no EducaHub agora também tem acesso como <strong th:text="${papel}">professor</strong>. Entre normalmente com seu e-mail e senha.</p>
+  <p style="margin:0"><a th:href="${link}" href="#" style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Abrir o EducaHub</a></p>
+</div>
+</body>
+</html>

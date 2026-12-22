@@ -5,12 +5,32 @@
 <body>
 <section class="content">
   <div class="heading">
-    <div><div class="kicker">Área do assistente</div><h1>Dashboard</h1>
-      <p class="welcome">Turmas em que você atua como assistente, pendências e moderação.</p></div>
+    <div><div class="kicker">Área do Assistente</div><h1>Dashboard</h1>
+      <p class="welcome">Turmas em que você atua como assistente e o que está aguardando a equipe.</p></div>
   </div>
-  <section class="panel em-construcao">
-    <h2 class="panel-title"><span aria-hidden="true">✧</span>Em construção</h2>
-    <p>Este painel será montado nas próximas fases. O layout, o menu e o seletor "Visualizando como" já funcionam.</p>
+  <section class="panel quadro" data-quadro="assistente-turmas" th:attr="data-quadro-chave=${layout?.usuarioId}">
+    <div class="panel-head quadro-cabeca">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Turmas como Assistente</h2>
+      <div class="quadro-extras"><a class="more" th:href="@{/assistente/turmas}">Ver Todas <svg th:replace="~{fragments/icone :: icone('arrow-right')}"></svg></a></div>
+      <button th:replace="~{fragments/quadro :: recolher('assistente-turmas-corpo')}"></button>
+    </div>
+    <div class="quadro-corpo" id="assistente-turmas-corpo" data-quadro-corpo>
+      <p class="tabela-vazia" th:if="${turmasAssistente == null or #lists.isEmpty(turmasAssistente)}">Você não atua como assistente em nenhuma turma no momento.</p>
+      <th:block th:if="${turmasAssistente != null}">
+        <a class="row-item" th:each="r : ${turmasAssistente}" th:if="${r.turma.ativa}" th:with="t=${r.turma}" th:href="@{/professor/turmas/{id}(id=${t.id})}">
+          <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+          <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+          <div class="row-info"><b th:text="${t.nome}">Turma</b><small><span th:text="${t.disciplina}">Disciplina</span> · <span th:text="${r.alunos} + ' aluno(s)'">10 alunos</span></small></div>
+          <span class="tag tone-petrol" th:if="${t.complementar}">Complementar</span>
+          <span class="tag tone-mustard" th:if="${r.pendentes > 0}" th:text="${r.pendentes} + ' pendente(s)'">2 pendentes</span>
+          <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+        </a>
+      </th:block>
+    </div>
+  </section>
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('info')}"></svg></span>O Que o Assistente Pode Fazer</h2>
+    <p class="panel-intro">Publicar materiais e simulados, aprovar solicitações, gerar links e convites, desligar alunos e, em turma complementar, bloquear quem não deve voltar. Editar, encerrar a turma e escolher assistentes continuam com o professor responsável. Os simulados usam o banco de questões do professor.</p>
   </section>
   <div class="foot">EducaHub · Ambiente de aprendizagem</div>
 </section>

@@ -61,6 +61,17 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
+		<!-- Health check para o monitoramento em produção (só /actuator/health é exposto) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- Sanitização do HTML do editor de texto (materiais do tipo TEXTO) -->
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>1.24.1</version>
+		</dependency>
 
 		<!-- Ferramentas -->
 		<dependency>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Materiais</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Todas as Turmas</div><h1>Materiais</h1>
+      <p class="welcome" th:text="${equipe} ? 'Os materiais mais recentes das turmas em que você é professor ou assistente, incluindo rascunhos.' : 'Os materiais mais recentes das suas turmas.'">Materiais recentes.</p></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></span>Mais Recentes</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(itens)}"
+       th:text="${equipe} ? 'Nenhum material ainda. Crie tópicos e materiais na página de conteúdo de cada turma.' : 'Nenhum material publicado nas suas turmas ainda.'">Nada.</p>
+    <div th:unless="${#lists.isEmpty(itens)}">
+      <a class="publicacao-item" th:each="i : ${itens}" th:with="m=${i.material}, t=${turmas[m.turmaId]}"
+         th:href="${equipe} ? @{/professor/turmas/{id}/conteudo(id=${m.turmaId})} + '#material-' + ${m.id} : @{/aluno/turmas/{id}(id=${m.turmaId})} + '#material-' + ${m.id}">
+        <span class="publicacao-icone" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone(${m.tipo.icone})}"></svg></span>
+        <div class="publicacao-info">
+          <b th:text="${m.titulo}">Slides da aula</b>
+          <small>
+            <span th:text="${t.nome}">Banco de Dados</span> · <span th:text="${i.topico}">Unidade 1</span> ·
+            <span th:text="${m.tipo.rotulo}">Arquivo</span> ·
+            <span th:text="${#temporals.format((m.publicadoEm ?: m.criadoEm).atZone(fuso), 'dd/MM/yyyy HH:mm')}">01/12</span>
+          </small>
+        </div>
+        <span class="tag tone-mustard" th:if="${equipe and !m.publicado}">Rascunho</span>
+        <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+      </a>
+    </div>
+    <p class="panel-intro" th:if="${#lists.size(itens) == limite}" th:text="|Mostrando os ${limite} mais recentes. Para ver tudo, abra a turma.|">Mostrando os 60.</p>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

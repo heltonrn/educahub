@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Resultado da Matrícula', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">Sua solicitação de matrícula na turma <strong th:text="${turma}">turma</strong> foi <strong th:text="${aprovada} ? 'aprovada' : 'recusada'">aprovada</strong>.</p>
+  <p th:if="${aprovada}" style="margin:0"><a th:href="${link}" href="#" style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Abrir o EducaHub</a></p>
+  <p th:unless="${aprovada}" style="margin:0;color:#68736D;font-size:13px" th:text="${motivo != null} ? 'Motivo informado: ' + ${motivo} : 'O professor não informou um motivo.'">Motivo</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Meu Perfil</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Preferências</div><h1>Meu Perfil</h1>
+      <p class="welcome">Conte quem você é para professores e colegas. Tudo é opcional, menos nome e e-mail.</p></div>
+    <div class="progresso" th:title="'Perfil ' + ${completude} + '% preenchido'">
+      <progress class="barra" max="100" th:value="${completude}" aria-label="Perfil preenchido"></progress>
+      <small th:text="'Perfil ' + ${completude} + '% preenchido'">Perfil 70% preenchido</small>
+    </div>
+  </div>
+
+  <nav class="abas abas-perfil" aria-label="Seções do perfil">
+    <a th:href="@{/meu-perfil(aba='pessoais')}" th:classappend="${aba == 'pessoais'} ? 'ativa'" th:attr="aria-current=${aba == 'pessoais'} ? 'page'">Dados Pessoais</a>
+    <a th:href="@{/meu-perfil(aba='profissional')}" th:classappend="${aba == 'profissional'} ? 'ativa'" th:attr="aria-current=${aba == 'profissional'} ? 'page'">Profissional</a>
+    <a th:href="@{/meu-perfil(aba='academico')}" th:classappend="${aba == 'academico'} ? 'ativa'" th:attr="aria-current=${aba == 'academico'} ? 'page'">Acadêmico</a>
+    <a th:href="@{/meu-perfil(aba='cartao')}" th:classappend="${aba == 'cartao'} ? 'ativa'" th:attr="aria-current=${aba == 'cartao'} ? 'page'">Meu Cartão</a>
+    <a th:href="@{/meu-perfil(aba='seguranca')}" th:classappend="${aba == 'seguranca'} ? 'ativa'" th:attr="aria-current=${aba == 'seguranca'} ? 'page'">Segurança</a>
+  </nav>
+
+  <!-- ===================== Dados Pessoais ===================== -->
+  <form th:if="${aba == 'pessoais'}" method="post" th:action="@{/meu-perfil/pessoais}" class="aba">
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user')}"></svg></span>Identificação</h2>
+      <div class="form-grade">
+        <div class="field"><label for="nome">Nome Completo</label>
+          <input class="input" id="nome" th:value="${usuario.nome}" readonly>
+          <small class="dica">Nome e e-mail não podem ser alterados por enquanto.</small></div>
+        <div class="field"><label for="apelido">Como Prefere Ser Chamado(a)</label>
+          <input class="input" id="apelido" name="apelido" maxlength="40" th:value="${perfil?.apelido}"></div>
+        <div class="field campo-largo"><label for="sobre">Sobre Mim</label>
+          <textarea class="input textarea" id="sobre" name="sobre" rows="3" maxlength="500" th:text="${perfil?.sobre}"
+                    placeholder="Duas ou três linhas sobre você: o que estuda, do que gosta, como prefere aprender."></textarea>
+          <small class="dica">Aparece no topo do seu cartão. Até 500 caracteres.</small></div>
+        <div class="field"><label for="cidade">Cidade</label>
+          <input class="input" id="cidade" name="cidade" maxlength="80" th:value="${perfil?.cidade}" placeholder="Ex.: Florianópolis - SC"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Contato e Links</h2>
+      <p class="panel-intro">Tudo o que você preencher no perfil fica visível para os usuários do EducaHub. O telefone é opcional: só preencha se quiser ser contatado(a) por ele.</p>
+      <div class="form-grade">
+        <div class="field"><label for="email">E-mail</label><input class="input" id="email" th:value="${usuario.email}" readonly></div>
+        <div class="field"><label for="telefone">Telefone ou WhatsApp <span class="opcional">(opcional)</span></label>
+          <input class="input" id="telefone" name="telefone" type="tel" maxlength="20" th:value="${perfil?.telefone}" placeholder="(48) 99999-9999"></div>
+      </div>
+      <div class="form-grade form-grade-3">
+        <div class="field"><label for="linkedin">LinkedIn</label>
+          <input class="input" id="linkedin" name="linkedin" type="url" maxlength="300" th:value="${perfil?.linkedin}" placeholder="https://linkedin.com/in/usuario"></div>
+        <div class="field"><label for="github">GitHub</label>
+          <input class="input" id="github" name="github" type="url" maxlength="300" th:value="${perfil?.github}" placeholder="https://github.com/usuario"></div>
+        <div class="field"><label for="portfolio">Portfólio ou Site</label>
+          <input class="input" id="portfolio" name="portfolio" type="url" maxlength="300" th:value="${perfil?.portfolio}" placeholder="https://"></div>
+      </div>
+    </section>
+    <div class="acoes-form"><button class="btn" type="submit">Salvar Dados Pessoais</button></div>
+  </form>
+
+  <!-- ===================== Profissional ===================== -->
+  <div th:if="${aba == 'profissional'}" class="aba">
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('briefcase')}"></svg></span>Momento Atual</h2>
+      <form class="form-grade" method="post" th:action="@{/meu-perfil/profissional}" data-momento>
+        <div class="field"><label for="situacao">Situação Profissional</label>
+          <select class="input" id="situacao" name="situacao" data-situacao>
+            <option value="">Selecione</option>
+            <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}" th:selected="${perfil?.situacaoProfissional == s}"
+                    th:attr="data-atua=${s.atuaEmTi()}">Situação</option>
+          </select></div>
+        <div class="field"><label for="tempoExperiencia">Tempo de Experiência em TI</label>
+          <select class="input" id="tempoExperiencia" name="tempoExperiencia">
+            <option value="">Selecione</option>
+            <option th:each="t : ${tempos}" th:value="${t}" th:text="${t.rotulo}" th:selected="${perfil?.tempoExperiencia == t}">Tempo</option>
+          </select></div>
+        <div class="field"><label for="cargo">Cargo ou Função Atual</label>
+          <input class="input" id="cargo" name="cargo" maxlength="80" th:value="${perfil?.cargo}" placeholder="Ex.: Desenvolvedor Java, Analista de Sistemas"></div>
+        <div class="field"><label for="empresa">Empresa Atual <span class="opcional">(opcional)</span></label>
+          <input class="input" id="empresa" name="empresa" maxlength="100" th:value="${perfil?.empresa}"></div>
+        <div class="field so-quem-atua"><label for="area">Área de Atuação</label>
+          <select class="input" id="area" name="area">
+            <option value="">Selecione</option>
+            <option th:each="a : ${areas}" th:value="${a}" th:text="${a.rotulo}" th:selected="${perfil?.area == a}">Área</option>
+          </select><small class="dica">Só para quem faz estágio ou trabalha em TI.</small></div>
+        <div class="field so-quem-atua"><label for="nivel">Nível</label>
+          <select class="input" id="nivel" name="nivel">
+            <option value="">Selecione</option>
+            <option th:each="n : ${niveisCarreira}" th:value="${n}" th:text="${n.rotulo}" th:selected="${perfil?.nivel == n}">Nível</option>
+          </select></div>
+        <div class="field campo-largo"><label for="fazHoje">O Que Faço Hoje</label>
+          <textarea class="input textarea" id="fazHoje" name="fazHoje" rows="2" maxlength="500" th:text="${perfil?.fazHoje}"
+                    placeholder="Com o que você trabalha no dia a dia."></textarea></div>
+        <div class="acoes-form"><button class="btn" type="submit">Salvar Momento Atual</button></div>
+      </form>
+    </section>
+
+    <section class="panel" id="tecnologias">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('code')}"></svg></span>Tecnologias e Habilidades</h2>
+      <p class="panel-intro">Marque no catálogo o que você conhece e salve. Depois ajuste o nível e marque "Posso Ajudar" nas que você topa ajudar colegas.</p>
+      <form method="post" th:action="@{/meu-perfil/tecnologias}" class="seletor">
+        <ul class="tec-lista" th:unless="${#maps.isEmpty(nomesTecnologias)}">
+          <li th:each="e : ${nomesTecnologias}" th:with="tp=${minhasTecnologias.get(e.key)}">
+            <b th:text="${e.value}">Java</b>
+            <label class="sr-only" th:for="'nivel-' + ${e.key}" th:text="'Nível em ' + ${e.value}">Nível</label>
+            <select class="input" th:id="'nivel-' + ${e.key}" th:name="'nivel-' + ${e.key}">
+              <option th:each="n : ${niveisHabilidade}" th:value="${n}" th:text="${n.rotulo}" th:selected="${tp.nivel == n}">Básico</option>
+            </select>
+            <label class="check"><input type="checkbox" th:name="'ajuda-' + ${e.key}" th:checked="${tp.podeAjudar}"> Posso Ajudar</label>
+            <button class="btn btn-perigo btn-sm" type="submit" name="remover" th:value="${e.key}" formnovalidate>Remover</button>
+          </li>
+        </ul>
+        <p class="tabela-vazia" th:if="${#maps.isEmpty(nomesTecnologias)}">Nenhuma tecnologia ainda. Marque no catálogo abaixo.</p>
+        <div th:replace="~{fragments/catalogo :: catalogo(${catalogo}, 'tecnologia', ${minhasTecnologias.keySet()}, 'Catálogo de Tecnologias')}"></div>
+        <div class="acoes-form"><button class="btn" type="submit">Salvar Tecnologias</button></div>
+      </form>
+      <details th:replace="~{fragments/catalogo :: sugerir('profissional', ${grupos})}"></details>
+    </section>
+
+    <section class="panel" id="experiencias">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Experiências</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(experiencias)}">Nenhuma experiência cadastrada.</p>
+      <ul class="linha-tempo" th:unless="${#lists.isEmpty(experiencias)}">
+        <li th:each="e : ${experiencias}">
+          <b th:text="${e.cargo}">Cargo</b> · <span th:text="${e.empresa}">Empresa</span>
+          <small th:text="${#temporals.format(e.inicio, 'MM/yyyy')} + ' a ' + (${e.atual} ? 'atual' : ${#temporals.format(e.fim, 'MM/yyyy')})">03/2026 a atual</small>
+          <p th:if="${e.descricao}" th:text="${e.descricao}">Descrição</p>
+          <span class="acoes-item">
+            <a class="btn btn-secundario btn-sm" th:href="@{/meu-perfil(aba='profissional',experiencia=${e.id})} + '#form-experiencia'">Editar</a>
+            <form method="post" th:action="@{/meu-perfil/experiencias/{id}/remover(id=${e.id})}"><button class="btn btn-perigo btn-sm" type="submit">Remover</button></form>
+          </span>
+        </li>
+      </ul>
+      <details class="form-item-box" id="form-experiencia" th:open="${experienciaEmEdicao != null}">
+        <summary class="btn btn-secundario btn-sm" th:text="${experienciaEmEdicao != null} ? 'Editar Experiência' : 'Adicionar Experiência'">Adicionar Experiência</summary>
+        <form class="form-grade form-item" method="post" th:action="@{/meu-perfil/experiencias}" th:with="x=${experienciaEmEdicao}">
+          <input type="hidden" name="id" th:if="${x != null}" th:value="${x.id}">
+          <div class="field"><label for="exp-cargo">Cargo ou Função</label><input class="input" id="exp-cargo" name="cargo" maxlength="80" required th:value="${x?.cargo}"></div>
+          <div class="field"><label for="exp-empresa">Empresa</label><input class="input" id="exp-empresa" name="empresa" maxlength="100" required th:value="${x?.empresa}"></div>
+          <div class="field"><label for="exp-inicio">Início</label><input class="input" id="exp-inicio" name="inicio" type="month" required th:value="${x != null} ? ${#temporals.format(x.inicio, 'yyyy-MM')}"></div>
+          <div class="field"><label for="exp-fim">Fim</label><input class="input" id="exp-fim" name="fim" type="month" th:value="${x != null and x.fim != null} ? ${#temporals.format(x.fim, 'yyyy-MM')}">
+            <label class="check"><input type="checkbox" name="atual" value="true" th:checked="${x != null and x.atual}"> Trabalho aqui atualmente</label></div>
+          <div class="field campo-largo"><label for="exp-desc">O Que Fazia</label><textarea class="input textarea" id="exp-desc" name="descricao" rows="2" maxlength="500" th:text="${x?.descricao}"></textarea></div>
+          <div class="acoes-form"><button class="btn" type="submit">Salvar Experiência</button>
+            <a class="btn btn-secundario" th:if="${x != null}" th:href="@{/meu-perfil(aba='profissional')}">Cancelar</a></div>
+        </form>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===================== Acadêmico ===================== -->
+  <div th:if="${aba == 'academico'}" class="aba">
+    <section class="panel" id="formacoes">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Formação</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(formacoes)}">Nenhuma formação cadastrada.</p>
+      <ul class="linha-tempo" th:unless="${#lists.isEmpty(formacoes)}">
+        <li th:each="f : ${formacoes}">
+          <b th:text="${f.nivel.rotulo} + ' em ' + ${f.curso}">Graduação em Ciência da Computação</b><span th:if="${f.instituicao}" th:text="' · ' + ${f.instituicao}"> · Unisul</span>
+          <small th:text="${(f.anoInicio != null ? f.anoInicio + (f.anoConclusao != null ? ' a ' + f.anoConclusao : '') + ' · ' : '') + f.situacao.rotulo + (f.semestreAtual != null ? ' · ' + f.semestreAtual + 'º semestre' : '')}">2025 a 2028 · Em andamento</small>
+          <span class="acoes-item">
+            <a class="btn btn-secundario btn-sm" th:href="@{/meu-perfil(aba='academico',formacao=${f.id})} + '#form-formacao'">Editar</a>
+            <form method="post" th:action="@{/meu-perfil/formacoes/{id}/remover(id=${f.id})}"><button class="btn btn-perigo btn-sm" type="submit">Remover</button></form>
+          </span>
+        </li>
+      </ul>
+      <details class="form-item-box" id="form-formacao" th:open="${formacaoEmEdicao != null}">
+        <summary class="btn btn-secundario btn-sm" th:text="${formacaoEmEdicao != null} ? 'Editar Formação' : 'Adicionar Formação'">Adicionar Formação</summary>
+        <form class="form-grade form-grade-3 form-item" method="post" th:action="@{/meu-perfil/formacoes}" th:with="x=${formacaoEmEdicao}">
+          <input type="hidden" name="id" th:if="${x != null}" th:value="${x.id}">
+          <div class="field"><label for="for-nivel">Nível</label><select class="input" id="for-nivel" name="nivel" required>
+            <option th:each="n : ${niveisFormacao}" th:value="${n}" th:text="${n.rotulo}" th:selected="${x != null ? x.nivel == n : n.name() == 'GRADUACAO'}">Graduação</option></select></div>
+          <div class="field"><label for="for-curso">Curso</label><input class="input" id="for-curso" name="curso" maxlength="120" required th:value="${x?.curso}"></div>
+          <div class="field"><label for="for-inst">Instituição</label><input class="input" id="for-inst" name="instituicao" maxlength="120" th:value="${x?.instituicao}"></div>
+          <div class="field"><label for="for-sit">Situação</label><select class="input" id="for-sit" name="situacao" required>
+            <option th:each="s : ${situacoesFormacao}" th:value="${s}" th:text="${s.rotulo}" th:selected="${x?.situacao == s}">Em andamento</option></select></div>
+          <div class="field"><label for="for-ini">Ano de Início</label><input class="input" id="for-ini" name="anoInicio" type="number" min="1950" max="2100" th:value="${x?.anoInicio}"></div>
+          <div class="field"><label for="for-fim">Ano de Conclusão</label><input class="input" id="for-fim" name="anoConclusao" type="number" min="1950" max="2100" th:value="${x?.anoConclusao}"><small class="dica">Ou a previsão.</small></div>
+          <div class="field"><label for="for-sem">Semestre Atual <span class="opcional">(se em andamento)</span></label><input class="input" id="for-sem" name="semestreAtual" type="number" min="1" max="20" th:value="${x?.semestreAtual}"></div>
+          <div class="acoes-form"><button class="btn" type="submit">Salvar Formação</button>
+            <a class="btn btn-secundario" th:if="${x != null}" th:href="@{/meu-perfil(aba='academico')}">Cancelar</a></div>
+        </form>
+      </details>
+    </section>
+
+    <section class="panel" id="cursos">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>Cursos Livres e Certificações</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(cursos)}">Nenhum curso ou certificação cadastrado.</p>
+      <ul class="linha-tempo" th:unless="${#lists.isEmpty(cursos)}">
+        <li th:each="c : ${cursos}">
+          <span class="tag tag-mini" th:classappend="${c.tipo.name() == 'CERTIFICACAO'} ? 'tone-mustard' : 'tone-petrol'" th:text="${c.tipo.rotulo}">Curso livre</span>
+          <b th:text="${c.nome}">Nome</b> · <span th:text="${c.instituicao}">Udemy</span>
+          <small><span th:text="${(c.ano != null ? c.ano : '') + (c.cargaHoraria != null ? (c.ano != null ? ' · ' : '') + c.cargaHoraria + ' h' : '')}">2025 · 54 h</span>
+            <a th:if="${c.linkCredencial}" th:href="${c.linkCredencial}" target="_blank" rel="noopener noreferrer">Ver credencial</a></small>
+          <span class="acoes-item">
+            <a class="btn btn-secundario btn-sm" th:href="@{/meu-perfil(aba='academico',curso=${c.id})} + '#form-curso'">Editar</a>
+            <form method="post" th:action="@{/meu-perfil/cursos/{id}/remover(id=${c.id})}"><button class="btn btn-perigo btn-sm" type="submit">Remover</button></form>
+          </span>
+        </li>
+      </ul>
+      <details class="form-item-box" id="form-curso" th:open="${cursoEmEdicao != null}">
+        <summary class="btn btn-secundario btn-sm" th:text="${cursoEmEdicao != null} ? 'Editar Curso ou Certificação' : 'Adicionar Curso ou Certificação'">Adicionar</summary>
+        <form class="form-grade form-grade-3 form-item" method="post" th:action="@{/meu-perfil/cursos}" th:with="x=${cursoEmEdicao}">
+          <input type="hidden" name="id" th:if="${x != null}" th:value="${x.id}">
+          <div class="field"><label for="cur-tipo">Tipo</label><select class="input" id="cur-tipo" name="tipo" required>
+            <option th:each="t : ${tiposCurso}" th:value="${t}" th:text="${t.rotulo}" th:selected="${x?.tipo == t}">Curso livre</option></select></div>
+          <div class="field"><label for="cur-nome">Nome</label><input class="input" id="cur-nome" name="nome" maxlength="150" required th:value="${x?.nome}"></div>
+          <div class="field"><label for="cur-inst">Instituição ou Plataforma</label><input class="input" id="cur-inst" name="instituicao" maxlength="120" required list="plataformas" th:value="${x?.instituicao}" placeholder="Udemy, Alura, AWS..."></div>
+          <div class="field"><label for="cur-ano">Ano</label><input class="input" id="cur-ano" name="ano" type="number" min="1950" max="2100" th:value="${x?.ano}"></div>
+          <div class="field"><label for="cur-carga">Carga Horária <span class="opcional">(opcional)</span></label><input class="input" id="cur-carga" name="cargaHoraria" type="number" min="1" max="5000" th:value="${x?.cargaHoraria}"></div>
+          <div class="field"><label for="cur-link">Link da Credencial <span class="opcional">(opcional)</span></label><input class="input" id="cur-link" name="linkCredencial" type="url" maxlength="300" th:value="${x?.linkCredencial}"></div>
+          <div class="acoes-form"><button class="btn" type="submit">Salvar</button>
+            <a class="btn btn-secundario" th:if="${x != null}" th:href="@{/meu-perfil(aba='academico')}">Cancelar</a></div>
+        </form>
+        <datalist id="plataformas"><option>Udemy</option><option>Alura</option><option>Coursera</option><option>DIO</option><option>Rocketseat</option><option>AWS</option><option>Oracle</option><option>Microsoft</option><option>Google</option></datalist>
+      </details>
+    </section>
+
+    <section class="panel" id="objetivos">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('target')}"></svg></span>Objetivos e Interesses</h2>
+      <form method="post" th:action="@{/meu-perfil/objetivos}" class="seletor">
+        <p class="rotulo">Objetivos <span class="opcional">(até 3)</span></p>
+        <div class="opcoes">
+          <label class="check" th:each="o : ${objetivos}"><input type="checkbox" name="objetivo" th:value="${o}" th:checked="${objetivosMarcados.contains(o)}"> <span th:text="${o.rotulo}">Objetivo</span></label>
+        </div>
+        <p class="rotulo">Quero Aprender <span class="opcional">(até 10)</span></p>
+        <div th:replace="~{fragments/catalogo :: catalogo(${catalogo}, 'interesse', ${interesses}, 'Catálogo de Tecnologias')}"></div>
+        <div class="acoes-form"><button class="btn" type="submit">Salvar Objetivos e Interesses</button></div>
+      </form>
+      <details th:replace="~{fragments/catalogo :: sugerir('academico', ${grupos})}"></details>
+    </section>
+  </div>
+
+  <!-- ===================== Meu Cartão ===================== -->
+  <div th:if="${aba == 'cartao'}" class="aba">
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('id-card')}"></svg></span>Prévia do Meu Cartão</h2>
+      <p class="panel-intro">É assim que professores e colegas veem você ao clicar no seu nome (no fórum, nos comunicados e na lista de alunos). O cartão é montado com o que está nas outras abas.</p>
+      <div class="cartao-pagina"><article th:replace="~{fragments/cartao :: cartao(${cartao})}"></article></div>
+    </section>
+  </div>
+
+  <!-- ===================== Segurança ===================== -->
+  <div th:if="${aba == 'seguranca'}" class="aba">
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user')}"></svg></span>Dados da Conta</h2>
+      <dl class="dados">
+        <dt>Nome</dt><dd th:text="${usuario.nome}">Nome</dd>
+        <dt>E-mail</dt><dd th:text="${usuario.email}">email@exemplo.com</dd>
+        <dt>Acessos</dt>
+        <dd><span th:if="${usuario.papeis.isEmpty()}">Aluno</span><th:block th:each="p, it : ${usuario.papeis}"><span th:text="${p.name() == 'ADMIN'} ? 'Administrador' : 'Professor'">Professor</span><span th:unless="${it.last}">, </span></th:block></dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('key-round')}"></svg></span>Trocar Senha</h2>
+      <form class="form-senha form-grade form-grade-3" method="post" th:action="@{/meu-perfil/senha}">
+        <div class="field">
+          <label for="senhaAtual">Senha Atual</label>
+          <input class="input" id="senhaAtual" name="senhaAtual" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="senha">Nova Senha</label>
+          <div class="input-wrap">
+            <input class="input" id="senha" name="senha" type="password" minlength="8" autocomplete="new-password" aria-describedby="senha-dica" required>
+            <button class="input-action" type="button" aria-label="Mostrar senha" aria-pressed="false" data-toggle-password="senha"><svg th:replace="~{fragments/marca :: olho}"></svg></button>
+          </div>
+          <small id="senha-dica" class="dica">Pelo menos 8 caracteres.</small>
+        </div>
+        <div class="field">
+          <label for="confirmacao">Confirme a Nova Senha</label>
+          <input class="input" id="confirmacao" name="confirmacao" type="password" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="acoes-form"><button class="btn" type="submit">Salvar Nova Senha</button></div>
+      </form>
+    </section>
+    <section class="panel zona-perigo" th:if="${usuario.papeis.isEmpty()}">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-x')}"></svg></span>Desativar Minha Conta</h2>
+      <p class="panel-intro">Ao desativar, você perde o acesso na hora e deixa de receber avisos e e-mails. Nada é apagado:
+        matrículas, participações no fórum e resultados de simulados ficam guardados. Para voltar, basta aceitar o convite
+        de um professor para uma turma.</p>
+      <details>
+        <summary class="btn btn-perigo">Quero Desativar Minha Conta</summary>
+        <form class="form-grade" method="post" th:action="@{/meu-perfil/desativar}">
+          <div class="field">
+            <label for="senhaDesativar">Sua Senha</label>
+            <input class="input" id="senhaDesativar" name="senha" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="confirmacaoDesativar">Digite DESATIVAR para Confirmar</label>
+            <input class="input" id="confirmacaoDesativar" name="confirmacao" type="text" autocomplete="off" required>
+          </div>
+          <div class="acoes-form"><button class="btn btn-perigo-cheio" type="submit">Desativar Conta</button></div>
+        </form>
+      </details>
+    </section>
+  </div>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

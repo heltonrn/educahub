@@ -17,9 +17,9 @@
       <p>Acesse arquivos, links, textos e simulados das disciplinas em que você está matriculado.</p>
     </div>
     <ul class="auth-points">
-      <li><i aria-hidden="true">▤</i>Materiais organizados por turma</li>
-      <li><i aria-hidden="true">☑</i>Simulados com correção automática</li>
-      <li><i aria-hidden="true">♙</i>Acesso liberado pelo professor</li>
+      <li><i aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></i>Materiais organizados por turma</li>
+      <li><i aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></i>Simulados com correção automática</li>
+      <li><i aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-check')}"></svg></i>Acesso liberado pelo professor</li>
     </ul>
     <svg class="auth-art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 19c-4-3-9-3.6-13-2.2v16c4-1.4 9-.8 13 2.2z" fill="#FFFFFF"/><path d="M24 19c4-3 9-3.6 13-2.2v16c-4-1.4-9-.8-13 2.2z" fill="#FFFFFF"/><circle cx="24" cy="11" r="3.6" fill="#FFFFFF"/></svg>
   </section>
@@ -34,8 +34,14 @@
       <div class="alert alert-error show" role="alert" th:if="${param.erro != null}">
         <span aria-hidden="true">!</span><span>E-mail ou senha inválidos. Confira os dados e tente novamente.</span>
       </div>
+      <div class="alert alert-error show" role="status" th:if="${param.desativada != null}">
+        <span aria-hidden="true">!</span><span>Sua conta está desativada. Ela volta quando você aceitar o convite de um professor ou quando a administração reativá-la.</span>
+      </div>
       <div class="alert alert-success show" role="status" th:if="${param.saiu != null}">
-        <span aria-hidden="true">✓</span><span>Você saiu da sua conta.</span>
+        <span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-check')}"></svg></span><span>Você saiu da sua conta.</span>
+      </div>
+      <div class="alert alert-success show" role="status" th:if="${sucesso != null}">
+        <span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-check')}"></svg></span><span th:text="${sucesso}">Conta criada.</span>
       </div>
 
       <!-- Spring Security (formLogin): POST /login com os campos "email" e "senha" (ver SegurancaConfig) -->
@@ -53,7 +59,10 @@
             </button>
           </div>
         </div>
-        <!-- "Lembrar de mim" e "Esqueci minha senha" entram na Fase 1 (Identidade), junto com o usuário persistido. -->
+        <div class="form-row">
+          <label class="check"><input type="checkbox" name="lembrar"> Lembrar de Mim</label>
+          <a class="link" th:href="@{/senha/esqueci}">Esqueci Minha Senha</a>
+        </div>
         <button class="btn btn-block" type="submit">Entrar</button>
       </form>
 

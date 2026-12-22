@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Fórum da Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{${voltar}}" th:text="${turma.nome}">Turma</a></div>
+      <h1>Fórum da Turma</h1>
+      <p class="welcome" th:text="${acesso.podeEscrever()} ? 'Discussões e comunicados da turma, dos mais recentes para os mais antigos. Comunicados fixados ficam no topo.' : 'A turma foi encerrada: o fórum fica disponível só para leitura.'">Discussões e comunicados.</p></div>
+    <a class="btn btn-secundario" th:if="${acesso.equipe}" th:href="@{/turmas/{id}/forum/moderacao(id=${turma.id})}">
+      <span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('shield-alert')}"></svg></span>Moderação
+      <span class="tag tone-plum" th:if="${denunciasAbertas > 0}" th:text="${denunciasAbertas}">2</span></a>
+  </div>
+
+  <nav class="abas" aria-label="Filtrar publicações">
+    <a th:href="@{/turmas/{id}/forum(id=${turma.id})}" th:classappend="${tipo == null} ? 'ativa'" th:attr="aria-current=${tipo == null} ? 'page'">Tudo</a>
+    <a th:href="@{/turmas/{id}/forum(id=${turma.id},tipo=DISCUSSAO)}" th:classappend="${tipo != null and tipo.name() == 'DISCUSSAO'} ? 'ativa'">Discussões</a>
+    <a th:href="@{/turmas/{id}/forum(id=${turma.id},tipo=COMUNICADO)}" th:classappend="${tipo != null and tipo.name() == 'COMUNICADO'} ? 'ativa'">Comunicados</a>
+  </nav>
+
+  <section class="panel" id="nova" th:if="${acesso.podeEscrever()}">
+    <details class="nova-publicacao" th:open="${rascunhoTexto != null}">
+      <summary class="btn"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Publicação</summary>
+      <form method="post" th:action="@{/turmas/{id}/forum(id=${turma.id})}" class="form-grade">
+        <div class="field campo-largo" th:if="${acesso.equipe}">
+          <span class="rotulo-campo">Tipo</span>
+          <div class="opcoes-linha">
+            <label class="check"><input type="radio" name="tipo" value="DISCUSSAO" checked> Discussão <span class="dica">(todos podem comentar)</span></label>
+            <label class="check"><input type="radio" name="tipo" value="COMUNICADO"> Comunicado <span class="dica">(aviso da equipe; sem comentários)</span></label>
+          </div>
+        </div>
+        <input type="hidden" name="tipo" value="DISCUSSAO" th:unless="${acesso.equipe}">
+        <div class="field campo-largo">
+          <label for="titulo">Título</label>
+          <input class="input" id="titulo" name="titulo" maxlength="150" required th:value="${rascunhoTitulo}">
+        </div>
+        <div class="field campo-largo">
+          <label for="texto">Texto</label>
+          <textarea class="input textarea" id="texto" name="texto" rows="5" maxlength="10000" required th:text="${rascunhoTexto}"></textarea>
+        </div>
+        <div class="acoes-form"><button class="btn" type="submit">Publicar</button></div>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(itens)}">Nada publicado ainda.</p>
+    <a class="publicacao-item" th:each="i : ${itens}" th:with="p=${i.publicacao}" th:href="@{/turmas/{id}/forum/{p}(id=${turma.id},p=${p.id})}"
+       th:classappend="${p.comunicado} ? 'comunicado'">
+      <span class="publicacao-icone" aria-hidden="true">
+        <th:block th:if="${p.comunicado}"><svg th:replace="~{fragments/icone :: icone('megaphone')}"></svg></th:block>
+        <th:block th:unless="${p.comunicado}"><svg th:replace="~{fragments/icone :: icone('message-circle')}"></svg></th:block>
+      </span>
+      <span class="publicacao-info">
+        <span class="questao-meta">
+          <span class="tag tone-mustard" th:if="${p.comunicado}">Comunicado</span>
+          <span class="tag tone-green" th:if="${p.fixada}"><svg th:replace="~{fragments/icone :: icone('pin')}"></svg> Fixado</span>
+        </span>
+        <b th:text="${p.titulo}">Título</b>
+        <small><span th:text="${i.autor}">Autor</span><span class="tag tone-petrol tag-mini" th:if="${i.autorDaEquipe}">Equipe</span>
+          · <span th:text="${#temporals.format(p.criadoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12/2026 10:00</span>
+          <th:block th:unless="${p.comunicado}"> · <span th:text="${i.comentarios} + ' comentário(s)'">3 comentários</span></th:block>
+          <th:block th:if="${p.editada}"> · Editada</th:block></small>
+      </span>
+      <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+    </a>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

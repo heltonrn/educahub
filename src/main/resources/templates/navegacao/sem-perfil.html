@@ -5,7 +5,11 @@
 <body>
 <section class="content">
   <div class="heading"><div><h1>Bem-vindo ao EducaHub</h1>
-    <p class="welcome">Você ainda não participa de nenhuma turma. Quando receber um convite, ele aparecerá aqui.</p></div></div>
+    <p class="welcome">Você ainda não participa de nenhuma turma. Para entrar, use o link que o professor compartilhou ou o convite recebido por e-mail. A turma aparece aqui depois que o professor aprovar a matrícula.</p></div></div>
+  <section class="panel">
+    <a class="row-item" th:href="@{/aluno/turmas}"><div class="row-symbol tone-mustard" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user')}"></svg></div>
+      <div class="row-info"><b>Minhas Solicitações</b><small>Acompanhe os pedidos de matrícula que você fez.</small></div><span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span></a>
+  </section>
 </section>
 </body>
 </html>

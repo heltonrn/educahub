@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EducaHub | Apresente-se</title>
+<link th:replace="~{fragments/marca :: favicon}">
+<link rel="stylesheet" th:href="@{/css/educahub.css}">
+</head>
+<body class="pagina-auth">
+<main class="auth-card auth-card-largo">
+  <a th:replace="~{fragments/marca :: logo}"></a>
+  <ol class="etapas" aria-label="Etapas do cadastro">
+    <li class="feita"><span aria-hidden="true">1</span>Criar Conta</li>
+    <li class="atual" aria-current="step"><span aria-hidden="true">2</span>Apresentação Rápida <em>(opcional)</em></li>
+  </ol>
+  <h1>Apresente-se para a Turma</h1>
+  <p class="welcome">Sua conta já foi criada. Com estes dados montamos seu cartão de apresentação, para professores e colegas
+    conhecerem você. O restante (experiências, formação, cursos) fica em <strong>Meu Perfil</strong>.</p>
+
+  <div class="alert alert-error show" role="alert" th:if="${erro != null}">
+    <span aria-hidden="true">!</span><span th:text="${erro}">Erro</span>
+  </div>
+
+  <form method="post" th:action="@{/bem-vindo}">
+    <div class="form-grade">
+      <div class="field"><label for="situacao">Situação Profissional</label>
+        <select class="input" id="situacao" name="situacao">
+          <option value="">Selecione</option>
+          <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}" th:selected="${perfil?.situacaoProfissional == s}">Situação</option>
+        </select></div>
+      <div class="field"><label for="cargo">Cargo ou Função Atual</label>
+        <input class="input" id="cargo" name="cargo" maxlength="80" th:value="${perfil?.cargo}" placeholder="Se trabalha ou faz estágio"></div>
+      <div class="field campo-largo"><label for="curso">Curso Atual</label>
+        <input class="input" id="curso" name="curso" maxlength="120" placeholder="Ex.: Sistemas de Informação"></div>
+      <div class="field campo-largo"><label for="sobre">Sobre Mim</label>
+        <textarea class="input textarea" id="sobre" name="sobre" rows="2" maxlength="500" th:text="${perfil?.sobre}" placeholder="Duas ou três linhas sobre você."></textarea></div>
+      <div class="field campo-largo"><span class="rotulo-campo">Tecnologias que Conheço</span>
+        <div th:replace="~{fragments/catalogo :: catalogo(${catalogo}, 'tecnologia', ${marcadas}, 'Marque as que você já conhece')}"></div>
+        <small class="dica">O nível de cada uma você informa depois, em Meu Perfil.</small></div>
+    </div>
+    <div class="acoes-form acoes-cadastro">
+      <button class="btn" type="submit">Salvar e Entrar</button>
+      <button class="btn btn-secundario" type="submit" th:formaction="@{/bem-vindo/pular}" formnovalidate>Pular por Agora</button>
+    </div>
+  </form>
+</main>
+<script th:src="@{/js/educahub.js}"></script>
+</body>
+</html>

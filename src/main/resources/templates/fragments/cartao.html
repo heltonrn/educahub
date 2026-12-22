@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Cartão de apresentação (perfil.CartaoPerfil). Usado em Meu Perfil, na página da pessoa e no painel lateral. -->
+<article th:fragment="cartao(c)" class="cartao" th:attr="aria-label='Cartão de ' + ${c.nome}">
+  <header>
+    <div class="avatar grande" th:text="${c.iniciais}">MS</div>
+    <div>
+      <h3><span th:text="${c.nome}">Nome</span> <span class="tag tone-green tag-mini" th:if="${c.professor}">Professor</span></h3>
+      <p class="headline" th:if="${c.titulo}" th:text="${c.titulo}">Cargo · Curso</p>
+      <small class="dica" th:if="${c.cidade}" th:text="${c.cidade}">Cidade</small>
+    </div>
+  </header>
+  <p th:if="${c.sobre}" class="cartao-sobre" th:text="${c.sobre}">Sobre mim</p>
+  <p th:if="${c.vazio}" class="dica">Esta pessoa ainda não preencheu o perfil.</p>
+  <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.podeAjudar)}"><b>Pode Ajudar com</b>
+    <div><span class="chip-mini ajuda" th:each="t : ${c.podeAjudar}" th:text="${t.nome} + ' · ' + ${t.nivelCurto}">SQL</span></div></div>
+  <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.conhece)}"><b>Conhece</b>
+    <div><span class="chip-mini" th:each="t : ${c.conhece}" th:text="${t.nome} + ' · ' + ${t.nivelCurto}">Java · Int.</span></div></div>
+  <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.querAprender)}"><b>Quer Aprender</b>
+    <div><span class="chip-mini aprender" th:each="t : ${c.querAprender}" th:text="${t}">Docker</span></div></div>
+  <details class="mais" th:if="${c.temTrajetoria()}">
+    <summary>Ver Trajetória</summary>
+    <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.experiencias)}"><b>Experiência</b>
+      <ul class="lista-cartao"><li th:each="e : ${c.experiencias}"><span th:text="${e.cargo} + ', ' + ${e.empresa}">Cargo, Empresa</span>
+        <small class="dica" th:text="${#temporals.format(e.inicio, 'MM/yyyy')} + ' a ' + (${e.atual} ? 'atual' : ${#temporals.format(e.fim, 'MM/yyyy')})">03/2026 a atual</small></li></ul></div>
+    <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.formacoes)}"><b>Formação</b>
+      <ul class="lista-cartao"><li th:each="f : ${c.formacoes}"><span th:text="${f.nivel.rotulo} + ' em ' + ${f.curso} + (${f.instituicao} != null ? ', ' + ${f.instituicao} : '')">Graduação</span>
+        <small class="dica" th:text="${f.situacao.rotulo}">Em andamento</small></li></ul></div>
+    <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.certificacoes)}"><b>Certificações</b>
+      <ul class="lista-cartao"><li th:each="x : ${c.certificacoes}"><span th:text="${x.nome} + ' (' + ${x.instituicao} + (${x.ano} != null ? ', ' + ${x.ano} : '') + ')'">CTFL</span>
+        <a th:if="${x.linkCredencial}" th:href="${x.linkCredencial}" target="_blank" rel="noopener noreferrer">Ver credencial</a></li></ul></div>
+    <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.cursos)}"><b>Cursos Livres</b>
+      <ul class="lista-cartao"><li th:each="x : ${c.cursos}" th:text="${x.nome} + ' (' + ${x.instituicao} + (${x.ano} != null ? ', ' + ${x.ano} : '') + ')'">Curso</li></ul></div>
+    <div class="bloco-cartao" th:unless="${#lists.isEmpty(c.objetivos)}"><b>Objetivos</b>
+      <ul class="lista-cartao"><li th:each="o : ${c.objetivos}" th:text="${o.rotulo}">Objetivo</li></ul></div>
+  </details>
+  <footer>
+    <a th:href="'mailto:' + ${c.email}" th:text="${c.email}">email</a>
+    <span th:if="${c.telefone}" th:text="${c.telefone}">telefone</span>
+    <a th:if="${c.linkedin}" th:href="${c.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a th:if="${c.github}" th:href="${c.github}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a th:if="${c.portfolio}" th:href="${c.portfolio}" target="_blank" rel="noopener noreferrer">Portfólio</a>
+  </footer>
+</article>
+
+<!-- Conteúdo do painel lateral (carregado por JS em /pessoas/{id}/cartao). -->
+<div th:fragment="painel" class="painel-cartao-conteudo">
+  <div class="painel-cab"><b>Cartão</b><button type="button" class="btn btn-secundario btn-sm" data-fechar-cartao>Fechar</button></div>
+  <article th:replace="~{fragments/cartao :: cartao(${cartao})}"></article>
+</div>
+
+<!-- Nome que abre o cartão. Uso: <a th:replace="~{fragments/cartao :: nome(${id}, ${nome})}"></a> -->
+<a th:fragment="nome(id, nome)" class="nome-pessoa" th:href="@{/pessoas/{id}(id=${id})}"
+   th:attr="data-cartao=@{/pessoas/{id}/cartao(id=${id})}" th:text="${nome}">Nome</a>
+</body>
+</html>

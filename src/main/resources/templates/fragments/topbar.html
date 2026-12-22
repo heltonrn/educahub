@@ -5,12 +5,12 @@
   <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
-  <div class="search"><label class="sr-only" for="busca">Buscar</label><input id="busca" type="search" placeholder="Buscar turmas, materiais e simulados..."></div>
+  <div class="search"><svg th:replace="~{fragments/icone :: icone('search')}"></svg><label class="sr-only" for="busca">Buscar</label><input id="busca" type="search" placeholder="Buscar turmas, materiais e simulados..."></div>
   <div class="top-right" th:if="${layout != null}">
 
     <form class="perfil-form" method="post" th:action="@{/visualizacao}"
           th:if="${#lists.size(layout.perfisDisponiveis) > 1}">
-      <label for="perfil-visualizacao">Visualizando como</label>
+      <label for="perfil-visualizacao">Visualizando Como</label>
       <select id="perfil-visualizacao" name="perfil" class="perfil-select" data-autosubmit>
         <option th:each="p : ${layout.perfisDisponiveis}" th:value="${p}" th:text="${p.rotulo}"
                 th:selected="${p == layout.perfilAtual}">Professor</option>
@@ -18,13 +18,15 @@
       <button type="submit" class="perfil-ir">Ir</button>
     </form>
 
-    <button class="top-icon" type="button" aria-label="Notificações">◔</button>
+    <a class="top-icon" th:href="@{/notificacoes}" th:title="${layout.naoLidas > 0} ? ${layout.naoLidas} + ' não lida(s)' : 'Notificações'"
+       th:attr="aria-label=${layout.naoLidas > 0} ? 'Notificações: ' + ${layout.naoLidas} + ' não lida(s)' : 'Notificações'"><svg th:replace="~{fragments/icone :: icone('bell')}"></svg><span
+       class="contador-sino" th:if="${layout.naoLidas > 0}" th:text="${layout.naoLidas > 99} ? '99+' : ${layout.naoLidas}" aria-hidden="true">3</span></a>
     <div class="top-user">
       <div class="avatar" th:text="${layout.iniciais}">HS</div>
       <div><b th:text="${layout.nome}">Nome</b><small th:text="${layout.perfilAtual?.rotulo}">Perfil</small></div>
     </div>
     <form method="post" th:action="@{/logout}">
-      <button type="submit" class="top-icon sair" aria-label="Sair" title="Sair">⎋</button>
+      <button type="submit" class="top-icon sair" aria-label="Sair" title="Sair"><svg th:replace="~{fragments/icone :: icone('log-out')}"></svg></button>
     </form>
   </div>
 </header>

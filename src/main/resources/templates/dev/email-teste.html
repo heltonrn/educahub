@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
-<head><title>EducaHub | Teste de e-mail</title></head>
+<head><title>EducaHub | Teste de E-mail</title></head>
 <body>
 <section class="content">
-  <div class="heading"><div><div class="kicker">Ferramenta de desenvolvimento</div><h1>Teste de e-mail</h1>
+  <div class="heading"><div><div class="kicker">Ferramenta de Desenvolvimento</div><h1>Teste de E-mail</h1>
     <p class="welcome">Envia um e-mail de teste para o usuário logado, na hora, e mostra o resultado.</p></div></div>
 
   <div class="alerta alerta-sucesso" role="status" th:if="${resultado == 'ENVIADO'}">E-mail enviado. Confira a caixa de entrada.</div>
@@ -16,8 +16,8 @@
     <div class="row-item"><div class="row-info"><b>Destinatário</b><small th:text="${destinatario}">-</small></div></div>
     <div class="row-item"><div class="row-info"><b>Remetente</b><small th:text="${remetente}">-</small></div></div>
     <div class="row-item"><div class="row-info"><b>Servidor SMTP</b><small th:text="${servidor} ?: 'não configurado'">-</small></div></div>
-    <div class="row-item"><div class="row-info"><b>Envio habilitado</b><small th:text="${habilitado} ? 'Sim' : 'Não'">-</small></div></div>
-    <form method="post" th:action="@{/dev/email-teste}" style="margin-top:12px"><button class="btn" type="submit">Enviar e-mail de teste</button></form>
+    <div class="row-item"><div class="row-info"><b>Envio Habilitado</b><small th:text="${habilitado} ? 'Sim' : 'Não'">-</small></div></div>
+    <form method="post" th:action="@{/dev/email-teste}" style="margin-top:12px"><button class="btn" type="submit">Enviar E-mail de Teste</button></form>
   </section>
 </section>
 </body>

@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import volvet.educahub.compartilhado.config.EducahubProperties;
+import volvet.educahub.identidade.usuario.UsuarioAutenticado;
+import volvet.educahub.notificacao.NotificacaoService;
 
 /**
  * Dados comuns do layout (topo e menu lateral), disponíveis em todos os templates como ${layout}.
@@ -21,10 +22,11 @@ import volvet.educahub.compartilhado.config.EducahubProperties;
 public class LayoutAdvice {
 
 	private final PerfilVisualizacaoService perfis;
-	private final EducahubProperties props;
+	private final NotificacaoService notificacoes;
 
-	public record DadosLayout(String nome, String iniciais, PerfilVisualizacao perfilAtual,
-			List<PerfilVisualizacao> perfisDisponiveis) {
+	/** usuarioId: usado, por exemplo, para guardar no navegador a escolha de cada usuário (quadros recolhidos). */
+	public record DadosLayout(Long usuarioId, String nome, String iniciais, PerfilVisualizacao perfilAtual,
+			List<PerfilVisualizacao> perfisDisponiveis, long naoLidas) {
 	}
 
 	@ModelAttribute("layout")
@@ -40,21 +42,13 @@ public class LayoutAdvice {
 		if (autenticacao == null || autenticacao instanceof AnonymousAuthenticationToken) {
 			return null;
 		}
-		String nome = nomeExibicao(autenticacao.getName());
-		return new DadosLayout(nome, iniciais(nome), perfis.atual(autenticacao, sessao),
-				perfis.disponiveis(autenticacao));
+		UsuarioAutenticado usuario = autenticacao.getPrincipal() instanceof UsuarioAutenticado u ? u : null;
+		String nome = usuario != null ? usuario.getNome() : autenticacao.getName();
+		return new DadosLayout(usuario != null ? usuario.getId() : null, nome, iniciais(nome), perfis.atual(autenticacao, sessao),
+				perfis.disponiveis(autenticacao), usuario != null ? notificacoes.naoLidas(usuario.getId()) : 0);
 	}
 
-	/** Fase 0: nome do usuário dev; Fase 1: nome do cadastro. */
-	private String nomeExibicao(String login) {
-		var dev = props.dev();
-		if (dev != null && login.equals(dev.usuario()) && dev.nome() != null) {
-			return dev.nome();
-		}
-		return login;
-	}
-
-	static String iniciais(String nome) {
+	public static String iniciais(String nome) {
 		List<String> partes = Arrays.stream(nome.split("[\\s@._-]+")).filter(p -> !p.isBlank()).toList();
 		if (partes.isEmpty()) {
 			return "?";

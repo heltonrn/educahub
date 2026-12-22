@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Navegação entre páginas. base: URL já com os filtros (sem "pagina"). -->
+<nav th:fragment="paginacao(pagina, base)" class="paginacao" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+  <a class="btn btn-sm btn-secundario" th:if="${pagina.hasPrevious()}"
+     th:href="${base} + (${#strings.contains(base, '?')} ? '&' : '?') + 'pagina=' + ${pagina.number - 1}">Anterior</a>
+  <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages} · ${pagina.totalElements} registro(s)|">Página 1 de 3</span>
+  <a class="btn btn-sm btn-secundario" th:if="${pagina.hasNext()}"
+     th:href="${base} + (${#strings.contains(base, '?')} ? '&' : '?') + 'pagina=' + ${pagina.number + 1}">Próxima</a>
+</nav>
+</body>
+</html>

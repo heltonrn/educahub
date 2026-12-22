@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div>
+      <div class="kicker"><a class="more" th:href="@{/professor/turmas}">Minhas Turmas</a></div>
+      <h1><span class="marca-turma" th:classappend="${turma.cor.classe}" aria-hidden="true"></span><span th:text="${turma.nome}">Turma</span></h1>
+      <p class="welcome"><span th:text="${turma.disciplina}">Disciplina</span><span th:if="${turma.codigo}" th:text="' · ' + ${turma.codigo}"></span>
+        · <span th:text="${turma.tipo.rotulo}">Turma Regular</span> <span class="situacao situacao-VENCIDO" th:unless="${turma.ativa}">Encerrada</span>
+        <span class="tag tone-petrol" th:unless="${responsavel}">Você é Assistente</span></p>
+      <p class="panel-intro" th:if="${turma.descricao}" th:text="${turma.descricao}">Descrição</p>
+    </div>
+    <div class="acoes-form">
+      <a class="btn" th:href="@{/professor/turmas/{id}/conteudo(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></span>Conteúdo</a>
+      <a class="btn" th:href="@{/professor/turmas/{id}/simulados(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Simulados</a>
+      <a class="btn" th:href="@{/turmas/{id}/forum(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span>Fórum</a>
+      <a class="btn" th:href="@{/professor/turmas/{id}/desempenho(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chart-column')}"></svg></span>Desempenho</a>
+      <a class="btn" th:href="@{/professor/turmas/{id}/perfil(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('id-card')}"></svg></span>Perfil da Turma</a>
+      <a class="btn btn-secundario" th:if="${turma.ativa and responsavel}" th:href="@{/professor/turmas/{id}/editar(id=${turma.id})}">Editar</a>
+    </div>
+  </div>
+
+  <div class="aviso-encerrada panel" th:unless="${turma.ativa}">
+    Turma encerrada em <b th:text="${#temporals.format(turma.encerradaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">01/12/2026</b>.
+    Ela não aceita mais alterações nem matrículas; os alunos mantêm acesso de consulta.
+  </div>
+
+  <!-- Solicitações pendentes -->
+  <section class="panel" th:if="${turma.ativa and !turma.complementar}" id="solicitacoes">
+    <div class="panel-head">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-check')}"></svg></span>Solicitações Pendentes</h2>
+      <a class="btn btn-sm" th:if="${#lists.size(pendentes) > 1}" th:href="@{/professor/turmas/{id}/aprovar-todas(id=${turma.id})}">Aprovar Todas</a>
+    </div>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(pendentes)}">Nenhuma solicitação aguardando.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(pendentes)}">
+      <table class="tabela">
+        <thead><tr><th>Aluno</th><th>E-mail</th><th>Origem</th><th>Pedido em</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${pendentes}">
+          <td><a th:replace="~{fragments/cartao :: nome(${l.matricula.usuarioId}, ${l.nome})}"></a></td>
+          <td th:text="${l.email}">ana@exemplo.com</td>
+          <td th:text="${l.matricula.origem.rotulo}">Link da turma</td>
+          <td th:text="${#temporals.format(l.matricula.solicitadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12/2026</td>
+          <td>
+            <div class="acoes">
+              <form method="post" th:action="@{/professor/turmas/{id}/matriculas/{m}/aprovar(id=${turma.id},m=${l.matricula.id})}">
+                <button class="btn btn-sm" type="submit">Aprovar</button>
+              </form>
+              <details class="recusar">
+                <summary class="btn btn-sm btn-perigo">Recusar</summary>
+                <form method="post" th:action="@{/professor/turmas/{id}/matriculas/{m}/recusar(id=${turma.id},m=${l.matricula.id})}">
+                  <label class="sr-only" th:for="'motivo-' + ${l.matricula.id}">Motivo</label>
+                  <input class="input" th:id="'motivo-' + ${l.matricula.id}" name="motivo" maxlength="500" placeholder="Motivo (opcional)">
+                  <button class="btn btn-sm btn-perigo" type="submit">Confirmar Recusa</button>
+                </form>
+              </details>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="duas-colunas" th:if="${turma.ativa}">
+    <!-- Link da turma -->
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('link-2')}"></svg></span>Link da Turma</h2>
+      <p class="panel-intro" th:unless="${turma.complementar}">Compartilhe com a turma. Cada pessoa que usar o link gera uma solicitação para você aprovar.</p>
+      <p class="panel-intro" th:if="${turma.complementar}">Compartilhe à vontade. Quem usar o link entra na turma na hora (quem não tem conta confirma o e-mail e cria a senha antes).</p>
+      <th:block th:if="${link != null}">
+        <div class="link-box">
+          <label class="sr-only" for="url-link">Link da Turma</label>
+          <input class="input" id="url-link" th:value="${urlLink}" readonly>
+          <button class="btn btn-sm btn-secundario" type="button" data-copiar="url-link">Copiar</button>
+        </div>
+        <p class="dica" th:with="vencido=${link.vencido(agora)}">
+          <span th:if="${vencido}" class="erro-texto">Vencido.</span>
+          <span th:if="${link.esgotado()}" class="erro-texto">Limite de usos atingido.</span>
+          Vale até <b th:text="${#temporals.format(link.expiraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">21/12</b>
+          · <span th:text="${link.usos}">0</span> uso(s)<span th:if="${link.limiteUsos}" th:text="' de ' + ${link.limiteUsos}"></span>
+        </p>
+      </th:block>
+      <p class="dica" th:if="${link == null}">Nenhum link ativo.</p>
+      <form class="link-form" method="post" th:action="@{/professor/turmas/{id}/link(id=${turma.id})}">
+        <div class="field">
+          <label for="limiteUsos">Limite de Usos <span class="dica">(opcional)</span></label>
+          <input class="input" id="limiteUsos" name="limiteUsos" type="number" min="1" max="1000" placeholder="Sem limite">
+        </div>
+        <button class="btn btn-sm" type="submit" th:text="${link != null} ? 'Gerar Novo Link' : 'Gerar Link'">Gerar Link</button>
+      </form>
+      <form th:if="${link != null}" method="post" th:action="@{/professor/turmas/{id}/link/revogar(id=${turma.id})}">
+        <button class="btn btn-sm btn-perigo" type="submit">Revogar Link</button>
+      </form>
+    </section>
+
+    <!-- Convite individual -->
+    <section class="panel">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Convidar Aluno</h2>
+      <p class="panel-intro">Informe nome e e-mail. Quem não tem conta cria a sua pelo convite; quem já tem entra e confirma.
+        <th:block th:text="${turma.complementar} ? 'Na turma complementar, o ingresso é imediato.' : 'Em todos os casos, a matrícula passa pela sua aprovação.'"></th:block></p>
+      <form method="post" th:action="@{/professor/turmas/{id}/convites(id=${turma.id})}">
+        <div class="field"><label for="conv-nome">Nome</label><input class="input" id="conv-nome" name="nome" maxlength="150" required></div>
+        <div class="field"><label for="conv-email">E-mail</label><input class="input" id="conv-email" name="email" type="email" maxlength="320" required></div>
+        <button class="btn btn-sm" type="submit">Enviar Convite</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Alunos -->
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Alunos <small class="contagem" th:text="'(' + ${#lists.size(ativos)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(ativos)}">Nenhum aluno matriculado.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(ativos)}">
+      <table class="tabela">
+        <thead><tr><th>Aluno</th><th>E-mail</th><th>Desde</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${ativos}">
+          <td><a th:replace="~{fragments/cartao :: nome(${l.matricula.usuarioId}, ${l.nome})}"></a></td>
+          <td th:text="${l.email}">ana@exemplo.com</td>
+          <td th:text="${l.matricula.decididaEm != null} ? ${#temporals.format(l.matricula.decididaEm.atZone(fuso), 'dd/MM/yyyy')} : '—'">14/12/2026</td>
+          <td><div class="acoes" th:if="${turma.ativa}">
+            <span class="tag tone-petrol" th:if="${#lists.contains(idsAssistentes, l.matricula.usuarioId)}">Assistente</span>
+            <form method="post" th:if="${responsavel and !#lists.contains(idsAssistentes, l.matricula.usuarioId)}"
+                  th:action="@{/professor/turmas/{id}/matriculas/{m}/promover(id=${turma.id},m=${l.matricula.id})}">
+              <button class="btn btn-sm btn-secundario" type="submit">Tornar Assistente</button>
+            </form>
+            <a class="btn btn-sm btn-perigo" th:href="@{/professor/turmas/{id}/matriculas/{m}/desligar(id=${turma.id},m=${l.matricula.id})}">Desligar</a>
+            <details class="recusar" th:if="${turma.complementar and !#lists.contains(idsAssistentes, l.matricula.usuarioId)}">
+              <summary class="btn btn-sm btn-perigo">Bloquear</summary>
+              <form method="post" th:action="@{/professor/turmas/{id}/bloqueios(id=${turma.id})}">
+                <input type="hidden" name="usuarioId" th:value="${l.matricula.usuarioId}">
+                <label class="sr-only" th:for="'bloq-' + ${l.matricula.id}">Motivo</label>
+                <input class="input" th:id="'bloq-' + ${l.matricula.id}" name="motivo" maxlength="500" placeholder="Motivo (opcional)">
+                <button class="btn btn-sm btn-perigo" type="submit">Confirmar Bloqueio</button>
+              </form>
+            </details>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Convites enviados -->
+  <section class="panel" th:unless="${#lists.isEmpty(convites)}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Convites Enviados</h2>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th>E-mail</th><th>Nome</th><th>Origem</th><th>Situação</th><th>Validade</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${convites}" th:with="situacao=${c.situacao(agora)}">
+          <td th:text="${c.email}">ana@exemplo.com</td>
+          <td th:text="${c.nomeSugerido} ?: '—'">Ana</td>
+          <td th:text="${c.origem?.rotulo}">Convite</td>
+          <td><span class="situacao" th:classappend="'situacao-' + ${situacao}" th:text="${situacao.rotulo}">Pendente</span></td>
+          <td th:text="${#temporals.format(c.expiraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">21/12/2026</td>
+          <td><div class="acoes" th:if="${turma.ativa and c.emAberto()}">
+            <form method="post" th:action="@{/professor/turmas/{id}/convites/{c}/revogar(id=${turma.id},c=${c.id})}">
+              <button class="btn btn-sm btn-perigo" type="submit">Revogar</button>
+            </form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Assistentes -->
+  <section class="panel" id="assistentes">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('users')}"></svg></span>Assistentes <small class="contagem" th:text="'(' + ${#lists.size(assistentes)} + ')'">(0)</small></h2>
+    <p class="panel-intro">Assistentes cuidam do dia a dia: conteúdo, simulados, matrículas e participantes. Editar e encerrar a turma e escolher os assistentes ficam com o professor responsável.</p>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(assistentes)}">Nenhum assistente.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(assistentes)}">
+      <table class="tabela">
+        <thead><tr><th>Assistente</th><th>E-mail</th><th>Desde</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${assistentes}">
+          <td><a th:replace="~{fragments/cartao :: nome(${a.assistente.usuarioId}, ${a.nome})}"></a></td>
+          <td th:text="${a.email}">bruno@exemplo.com</td>
+          <td th:text="${#temporals.format(a.assistente.inicioEm.atZone(fuso), 'dd/MM/yyyy')}">14/12/2026</td>
+          <td><div class="acoes" th:if="${responsavel}">
+            <form method="post" th:action="@{/professor/turmas/{id}/assistentes/{a}/remover(id=${turma.id},a=${a.assistente.id})}">
+              <button class="btn btn-sm btn-perigo" type="submit">Retirar Papel</button>
+            </form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <form class="form-grade" method="post" th:if="${responsavel and turma.ativa}" th:action="@{/professor/turmas/{id}/assistentes(id=${turma.id})}">
+      <div class="field">
+        <label for="assist-email">Adicionar por E-mail</label>
+        <input class="input" id="assist-email" name="email" type="email" maxlength="320" required placeholder="E-mail de uma conta do EducaHub">
+        <small class="dica">Pode ser outro professor ou qualquer pessoa com conta. Para um aluno desta turma, use "Tornar Assistente" na lista de alunos.</small>
+      </div>
+      <div class="field filtro-botao"><button class="btn btn-sm" type="submit">Adicionar Assistente</button></div>
+    </form>
+    <details class="historico-papeis" th:unless="${#lists.isEmpty(historicoAssistentes)}">
+      <summary>Histórico de Papéis</summary>
+      <ul class="lista-simples">
+        <li th:each="h : ${historicoAssistentes}">
+          <b th:text="${h.nome}">Bruno</b>: assistente desde
+          <span th:text="${#temporals.format(h.assistente.inicioEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12</span> (por <span th:text="${h.inicioPor}">Prof.</span>)<th:block th:if="${h.fimPor != null}">,
+          até <span th:text="${#temporals.format(h.assistente.fimEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12</span> (por <span th:text="${h.fimPor}">Prof.</span>)</th:block>.
+        </li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Bloqueios (turma complementar) -->
+  <section class="panel" id="bloqueios" th:if="${turma.complementar}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-x')}"></svg></span>Bloqueados <small class="contagem" th:text="'(' + ${#lists.size(bloqueados)} + ')'">(0)</small></h2>
+    <p class="panel-intro">Quem está bloqueado não consegue entrar de novo nesta turma. O bloqueio não afeta a conta nem outras turmas.</p>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(bloqueados)}">Ninguém bloqueado.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(bloqueados)}">
+      <table class="tabela">
+        <thead><tr><th>Pessoa</th><th>E-mail</th><th>Desde</th><th>Motivo</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${bloqueados}">
+          <td th:text="${b.nome}">Ana</td>
+          <td th:text="${b.email}">ana@exemplo.com</td>
+          <td th:text="${#temporals.format(b.bloqueio.criadoEm.atZone(fuso), 'dd/MM/yyyy')}">14/12/2026</td>
+          <td th:text="${b.bloqueio.motivo} ?: '—'">—</td>
+          <td><div class="acoes" th:if="${turma.ativa}">
+            <form method="post" th:action="@{/professor/turmas/{id}/bloqueios/{b}/remover(id=${turma.id},b=${b.bloqueio.id})}">
+              <button class="btn btn-sm btn-secundario" type="submit">Retirar Bloqueio</button>
+            </form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Histórico -->
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Histórico de Matrículas</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(historico)}">Sem registros ainda.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(historico)}">
+      <table class="tabela">
+        <thead><tr><th>Aluno</th><th>Situação</th><th>Pedido em</th><th>Decisão</th><th>Saída</th><th>Motivo / Comentário</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${historico}" th:with="m=${l.matricula}">
+          <td><span th:text="${l.nome}">Ana</span><br><small class="dica" th:text="${l.email}">ana@exemplo.com</small></td>
+          <td><span class="situacao" th:classappend="'situacao-m-' + ${m.situacao}" th:text="${m.situacao.rotulo}">Aprovada</span></td>
+          <td th:text="${#temporals.format(m.solicitadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12/2026</td>
+          <td th:text="${m.decididaEm != null} ? ${#temporals.format(m.decididaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+          <td th:text="${m.finalizadaEm != null} ? ${#temporals.format(m.finalizadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+          <td><span th:if="${m.motivoSaida}" th:text="${m.motivoSaida.rotulo}">Motivo</span><span th:if="${m.motivoRecusa}" th:text="${m.motivoRecusa}">Recusa</span><br th:if="${m.comentario}"><small class="dica" th:if="${m.comentario}" th:text="${m.comentario}">Comentário</small></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel zona-perigo" th:if="${turma.ativa and responsavel}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('triangle-alert')}"></svg></span>Encerrar Turma</h2>
+    <p class="panel-intro">O encerramento é definitivo: a turma não pode ser reaberta, nada mais pode ser alterado e novas matrículas param. Os alunos mantêm acesso de consulta.</p>
+    <a class="btn btn-sm btn-perigo" th:href="@{/professor/turmas/{id}/encerrar(id=${turma.id})}">Encerrar Turma…</a>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

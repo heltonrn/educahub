@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Quadro recolhível (padrão vindo do Hub). O JS está em educahub.js ("quadros recolhíveis").
+
+  Marcação:
+    <section class="panel quadro" data-quadro="nome-unico" th:attr="data-quadro-chave=${layout?.usuarioId}">
+      <div class="panel-head quadro-cabeca">
+        <h2 class="panel-title">…</h2>
+        <div class="quadro-extras">… links ou etiquetas que continuam visíveis recolhido …</div>   (opcional)
+        <button th:replace="~{fragments/quadro :: recolher('idDoCorpo')}"></button>
+      </div>
+      <div class="quadro-corpo" id="idDoCorpo" data-quadro-corpo>… conteúdo …</div>
+    </section>
+
+  Recolhe pelo botão ou clicando no espaço livre do cabeçalho. A escolha fica no navegador,
+  por usuário e por quadro (localStorage), e vale na próxima visita.
+-->
+
+<!-- Botão Recolher / Mostrar: só a seta, no canto superior direito; o texto fica para leitores de tela e na dica. -->
+<button type="button" class="quadro-recolher" th:fragment="recolher(corpo)" aria-expanded="true" title="Recolher"
+        th:attr="aria-controls=${corpo}" data-quadro-alternar>
+  <span class="sr-only" data-quadro-rotulo>Recolher</span>
+  <span class="quadro-seta"><svg th:replace="~{fragments/icone :: icone('chevron-up')}"></svg></span>
+</button>
+</body>
+</html>

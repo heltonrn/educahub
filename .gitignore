@@ -35,3 +35,6 @@ build/
 ### EducaHub (segredos e configuração local) ###
 application-local.properties
 .env
+
+### EducaHub: arquivos enviados em dev e configuração local ###
+/dados/

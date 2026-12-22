@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Moderação do Fórum</title></head>
+<body>
+<section class="content" th:with="base='/turmas/' + ${turma.id} + '/forum'">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{${base}}">Fórum · <span th:text="${turma.nome}">Turma</span></a></div>
+      <h1>Moderação do Fórum</h1>
+      <p class="welcome">Denúncias agrupadas por conteúdo. A decisão é sempre manual. O autor não sabe quem denunciou; se o conteúdo for removido, ele recebe só o aviso da remoção.</p></div>
+  </div>
+
+  <nav class="abas" aria-label="Situação">
+    <a th:href="@{${base} + '/moderacao'}" th:classappend="${!analisadas} ? 'ativa'">Abertas</a>
+    <a th:href="@{${base} + '/moderacao'(analisadas=true)}" th:classappend="${analisadas} ? 'ativa'">Analisadas</a>
+  </nav>
+
+  <p class="tabela-vazia panel" th:if="${#lists.isEmpty(ocorrencias)}" th:text="${analisadas} ? 'Nenhuma ocorrência analisada.' : 'Nenhuma denúncia aguardando análise.'">Nada.</p>
+
+  <section class="panel ocorrencia" th:each="o : ${ocorrencias}">
+    <div class="questao-meta">
+      <span class="tag" th:classappend="${o.ocorrencia.aberta} ? 'tone-plum' : 'tone-green'" th:text="${o.ocorrencia.aberta} ? 'Aberta' : 'Analisada'">Aberta</span>
+      <span class="tag tone-petrol" th:text="${o.ocorrencia.alvoTipo.name() == 'PUBLICACAO'} ? 'Publicação' : 'Comentário'">Publicação</span>
+      <span class="situacao situacao-VENCIDO" th:if="${o.conteudoRemovido}">Removido do Fórum</span>
+      <span class="dica" th:text="${#lists.size(o.denuncias)} + ' denúncia(s)'">2 denúncias</span>
+    </div>
+    <h2 class="panel-title" th:text="${o.titulo}">Título</h2>
+    <p class="dica">Autor: <b th:text="${o.autor}">Autor</b>
+      <a class="more" th:unless="${o.conteudoRemovido}" th:href="@{${base} + '/' + ${o.publicacaoId}}">Ver no Fórum</a></p>
+    <blockquote class="texto-forum citacao" th:text="${o.texto}">Texto denunciado</blockquote>
+
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th>Denunciante</th><th>Motivo</th><th>Descrição</th><th>Data</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${o.denuncias}">
+            <td th:text="${d.denunciante}">Aluno</td>
+            <td th:text="${d.denuncia.motivo.rotulo}">Spam</td>
+            <td th:text="${d.denuncia.descricao ?: '—'}">—</td>
+            <td th:text="${#temporals.format(d.denuncia.criadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12/2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(o.analises)}">
+      <h3 class="subtitulo">Análises</h3>
+      <ul class="lista-simples">
+        <li th:each="a : ${o.analises}">
+          <span th:text="${#temporals.format(a.analise.analisadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12</span> ·
+          <b th:text="${a.por}">Prof.</b> ·
+          <span th:text="${a.analise.removeuConteudo} ? 'Conteúdo removido' : 'Conteúdo mantido'">mantido</span> ·
+          Autor: <span th:text="${a.analise.acaoAutor.rotulo}">Nenhuma</span>
+          <span th:if="${a.analise.comentario}" th:text="' · ' + ${a.analise.comentario}"></span>
+        </li>
+      </ul>
+    </div>
+
+    <form method="post" class="form-grade form-analise" th:if="${o.ocorrencia.aberta}" th:action="@{${base} + '/moderacao/' + ${o.ocorrencia.id} + '/analisar'}">
+      <div class="field">
+        <span class="rotulo-campo">Conteúdo</span>
+        <label class="check"><input type="checkbox" name="remover" value="true" th:disabled="${o.conteudoRemovido}"> Remover do Fórum</label>
+      </div>
+      <div class="field">
+        <label th:for="'acao-' + ${o.ocorrencia.id}">Providência sobre o Autor</label>
+        <select class="input" th:id="'acao-' + ${o.ocorrencia.id}" name="acao" th:disabled="${!o.autorEhAluno}">
+          <option th:each="a : ${acoes}" th:value="${a}" th:text="${a.rotulo}"
+                  th:if="${a.name() != 'BLOQUEAR' or turma.complementar}">Nenhuma</option>
+        </select>
+        <small class="dica" th:unless="${o.autorEhAluno}">O autor é da equipe: não há providência sobre ele.</small>
+      </div>
+      <div class="field campo-largo">
+        <label th:for="'obs-' + ${o.ocorrencia.id}">Comentário da Análise <span class="dica">(opcional, só a equipe vê)</span></label>
+        <textarea class="input textarea" th:id="'obs-' + ${o.ocorrencia.id}" name="comentario" rows="2" maxlength="1000"></textarea>
+      </div>
+      <div class="acoes-form"><button class="btn" type="submit">Concluir Análise</button></div>
+    </form>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Enunciado e alternativas (recolhidas) de uma questão. Uso: th:replace="~{fragments/questao :: corpo(${q})}" -->
+<th:block th:fragment="corpo(q)">
+  <div class="questao-enunciado texto-rico" th:utext="${q.enunciadoHtml}">Enunciado</div>
+  <details class="questao-detalhes">
+    <summary>Ver Alternativas e Justificativa</summary>
+    <ol class="alternativas-lista">
+      <li th:each="a, st : ${q.alternativas}" th:classappend="${a.correta} ? 'alt-correta'">
+        <b th:text="${q.letra(st.index)} + ')'">A)</b> <span th:text="${a.texto}">Texto</span>
+        <span class="sr-only" th:if="${a.correta}">(correta)</span>
+        <span class="alt-marca" th:if="${a.correta}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-check')}"></svg></span>
+      </li>
+    </ol>
+    <p class="dica" th:if="${q.justificativa}"><b>Justificativa:</b> <span th:text="${q.justificativa}">Porque…</span></p>
+  </details>
+</th:block>
+</body>
+</html>

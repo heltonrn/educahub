@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Sua Senha Foi Alterada', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">A senha da sua conta no EducaHub foi alterada agora.</p>
+  <p style="margin:0;color:#68736D;font-size:13px">Se foi você, não precisa fazer nada. Se não foi, crie uma senha nova em <a th:href="${link}" href="#" style="color:#356B58">Esqueci Minha Senha</a> e avise o administrador.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div>
+      <div class="kicker"><a class="more" th:href="@{/aluno/turmas}">Minhas Turmas</a></div>
+      <h1><span class="marca-turma" th:classappend="${turma.cor.classe}" aria-hidden="true"></span><span th:text="${turma.nome}">Turma</span></h1>
+      <p class="welcome"><span th:text="${turma.disciplina}">Disciplina</span><span th:if="${turma.codigo}" th:text="' · ' + ${turma.codigo}"></span>
+        · Professor(a) <span th:text="${professor}">Nome</span>
+        <span class="situacao situacao-VENCIDO" th:unless="${turma.ativa}">Encerrada</span></p>
+      <p class="panel-intro" th:if="${turma.descricao}" th:text="${turma.descricao}">Descrição</p>
+    </div>
+    <a class="btn" th:href="@{/turmas/{id}/forum(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span>Fórum e Comunicados</a>
+  </div>
+
+  <div class="aviso-encerrada panel" th:unless="${turma.ativa}">
+    Esta turma foi encerrada. Você continua com acesso de consulta.
+  </div>
+
+  <section class="panel" id="simulados" th:unless="${#lists.isEmpty(simulados)}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Simulados</h2>
+    <a th:replace="~{aluno/simulados :: linha(${simulados}, ${turma.id})}"></a>
+  </section>
+
+  <p class="tabela-vazia panel" th:if="${#lists.isEmpty(secoes)}">O professor ainda não publicou conteúdo nesta turma.</p>
+
+  <section class="panel topico" th:each="item, st : ${secoes}" th:with="t=${item.topico}" th:id="'topico-' + ${t.id}">
+    <div class="topico-titulo">
+      <span class="topico-numero" th:text="${st.count}">1</span>
+      <div>
+        <h2 th:text="${t.titulo}">Aula 1</h2>
+        <p class="panel-intro" th:if="${t.descricao}" th:text="${t.descricao}">Descrição</p>
+      </div>
+    </div>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(item.materiais)}">Sem materiais por enquanto.</p>
+
+    <article class="material" th:each="m : ${item.materiais}" th:id="'material-' + ${m.id}">
+      <h3><span class="material-tipo" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone(${m.tipo.icone})}"></svg></span><span th:text="${m.titulo}">Título</span></h3>
+      <p class="dica" th:if="${m.descricao}" th:text="${m.descricao}">Descrição</p>
+
+      <p th:if="${m.arquivoId != null}" th:with="a=${arquivos[m.arquivoId]}">
+        <a class="btn btn-sm btn-secundario" th:href="@{/materiais/{m}/arquivo(m=${m.id})}"
+           th:text="(${a.formato.abreNoNavegador} ? 'Abrir ' : 'Baixar ') + ${a.nomeOriginal}">Baixar slides.pdf</a>
+        <span class="dica" th:text="${a.formato.rotulo} + ' · ' + ${@tamanhos.formatar(a.tamanho)}">PDF · 1 MB</span>
+      </p>
+
+      <div class="video" th:if="${m.videoId != null}">
+        <iframe th:src="${m.urlIncorporada}" th:title="${m.titulo}" loading="lazy"
+                allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p th:if="${m.url != null and m.videoId == null}">
+        <a class="btn btn-sm btn-secundario" th:href="${m.url}" target="_blank" rel="noopener noreferrer"
+           ><span th:text="${m.tipo.name() == 'VIDEO'} ? 'Assistir ao Vídeo' : 'Abrir Link'">Abrir Link</span><svg th:replace="~{fragments/icone :: icone('external-link')}"></svg></a>
+        <span class="dica" th:text="${#strings.abbreviate(m.url, 70)}">https://...</span>
+      </p>
+
+      <div class="texto-rico" th:if="${m.conteudoHtml != null}" th:utext="${m.conteudoHtml}">Texto</div>
+    </article>
+  </section>
+
+  <section class="panel zona-perigo" th:if="${podeSair}">
+    <details>
+      <summary class="btn btn-sm btn-perigo">Sair da Turma</summary>
+      <form class="form-turma" method="post" th:action="@{/aluno/turmas/{id}/sair(id=${turma.id})}">
+        <th:block th:unless="${turma.complementar}">
+        <p class="dica">O professor recebe um aviso por e-mail com a sua justificativa. Para voltar depois, será preciso um novo convite ou o link da turma.</p>
+        <div class="field">
+          <label for="justificativa">Justificativa</label>
+          <textarea class="input textarea" id="justificativa" name="justificativa" minlength="10" maxlength="1000" rows="3" required
+                    th:text="${justificativa}"></textarea>
+          <small class="dica">Pelo menos 10 caracteres.</small>
+        </div>
+        </th:block>
+        <th:block th:if="${turma.complementar}">
+        <p class="dica">Em turma complementar a saída é livre. Para voltar depois, basta usar de novo o link da turma ou um convite.</p>
+        <div class="field">
+          <label for="justificativa">Comentário (Opcional)</label>
+          <textarea class="input textarea" id="justificativa" name="justificativa" maxlength="1000" rows="3"
+                    th:text="${justificativa}"></textarea>
+        </div>
+        </th:block>
+        <button class="btn btn-perigo-cheio" type="submit">Confirmar Saída</button>
+      </form>
+    </details>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

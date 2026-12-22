@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Conteúdo da Turma</title></head>
+<body>
+<section class="content" th:with="editavel=${turma.ativa}">
+  <div class="heading">
+    <div>
+      <div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1>Conteúdo</h1>
+      <p class="welcome">Organize a turma em tópicos ou aulas. Tudo nasce como rascunho: o aluno só vê o que você publicar.</p>
+    </div>
+    <a class="btn" th:if="${editavel}" href="#novo-topico"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Novo Tópico</a>
+  </div>
+
+  <div class="aviso-encerrada panel" th:unless="${editavel}">
+    Turma encerrada: o conteúdo não pode mais ser alterado. Os alunos continuam consultando e baixando os materiais publicados.
+  </div>
+
+  <section class="panel uso-armazenamento">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('hard-drive')}"></svg></span>Espaço para Arquivos</h2>
+    <div class="barras">
+      <div class="barra-item">
+        <div class="barra-rotulo"><span>Esta turma</span><b th:text="${@tamanhos.formatar(uso.turma)} + ' de ' + ${@tamanhos.formatar(uso.limiteTurma)}">0 de 100 MB</b></div>
+        <progress class="barra" max="100" aria-label="Uso da turma" th:value="${@tamanhos.percentual(uso.turma, uso.limiteTurma)}"></progress>
+      </div>
+      <div class="barra-item">
+        <div class="barra-rotulo"><span>Todas as suas turmas</span><b th:text="${@tamanhos.formatar(uso.professor)} + ' de ' + ${@tamanhos.formatar(uso.limiteProfessor)}">0 de 1 GB</b></div>
+        <progress class="barra" max="100" aria-label="Uso do professor" th:value="${@tamanhos.percentual(uso.professor, uso.limiteProfessor)}"></progress>
+      </div>
+    </div>
+    <p class="dica">Até <span th:text="${@tamanhos.formatar(uso.maxArquivo)}">10 MB</span> por arquivo.
+      Formatos: <span th:each="f, st : ${uso.formatos}" th:text="${f.name()} + (${st.last} ? '' : ', ')">PDF</span>.
+      Vídeos entram como link (YouTube aparece incorporado na página).</p>
+  </section>
+
+  <p class="tabela-vazia panel" th:if="${#lists.isEmpty(secoes)}">Nenhum tópico ainda. Crie o primeiro logo abaixo.</p>
+
+  <section class="panel topico" th:each="item, st : ${secoes}" th:with="t=${item.topico}" th:id="'topico-' + ${t.id}">
+    <div class="topico-cabeca">
+      <div class="topico-titulo">
+        <span class="topico-numero" th:text="${st.count}">1</span>
+        <div>
+          <h2 th:text="${t.titulo}">Aula 1</h2>
+          <p class="panel-intro" th:if="${t.descricao}" th:text="${t.descricao}">Descrição</p>
+        </div>
+        <span class="situacao" th:classappend="${t.publicado} ? 'situacao-ACEITO' : 'situacao-PENDENTE'" th:text="${t.publicado} ? 'Publicado' : 'Rascunho'">Rascunho</span>
+      </div>
+      <div class="acoes-linha" th:if="${editavel}">
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/topicos/{t}/mover(id=${turma.id},t=${t.id})}" th:unless="${st.first}">
+          <input type="hidden" name="direcao" value="subir"><button class="btn btn-sm btn-secundario" type="submit" aria-label="Subir tópico" title="Subir"><svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg></button></form>
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/topicos/{t}/mover(id=${turma.id},t=${t.id})}" th:unless="${st.last}">
+          <input type="hidden" name="direcao" value="descer"><button class="btn btn-sm btn-secundario" type="submit" aria-label="Descer tópico" title="Descer"><svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg></button></form>
+        <a class="btn btn-sm btn-secundario" th:href="@{/professor/turmas/{id}/conteudo/topicos/{t}/editar(id=${turma.id},t=${t.id})}">Editar</a>
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/topicos/{t}/publicar(id=${turma.id},t=${t.id})}">
+          <input type="hidden" name="publicar" th:value="${!t.publicado}">
+          <button class="btn btn-sm" th:classappend="${t.publicado} ? 'btn-secundario'" type="submit" th:text="${t.publicado} ? 'Voltar a Rascunho' : 'Publicar Tópico'">Publicar Tópico</button></form>
+        <form method="post" th:if="${#lists.isEmpty(item.materiais)}" th:action="@{/professor/turmas/{id}/conteudo/topicos/{t}/excluir(id=${turma.id},t=${t.id})}">
+          <button class="btn btn-sm btn-perigo" type="submit">Excluir</button></form>
+      </div>
+    </div>
+
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(item.materiais)}">Nenhum material neste tópico.</p>
+    <div class="material-linha" th:each="m, ms : ${item.materiais}" th:id="'material-' + ${m.id}">
+      <div class="row-symbol tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone(${m.tipo.icone})}"></svg></div>
+      <div class="row-info">
+        <b th:text="${m.titulo}">Slides da Aula</b>
+        <small>
+          <span th:text="${m.tipo.rotulo}">Arquivo</span>
+          <th:block th:if="${m.arquivoId != null}" th:with="a=${arquivos[m.arquivoId]}">
+            · <a th:href="@{/materiais/{m}/arquivo(m=${m.id})}" th:text="${a.nomeOriginal}">slides.pdf</a>
+            · <span th:text="${@tamanhos.formatar(a.tamanho)}">1 MB</span></th:block>
+          <th:block th:if="${m.tipo.name() == 'VIDEO'}"> · <span th:text="${m.videoId != null} ? 'YouTube (incorporado)' : 'link externo'">YouTube</span></th:block>
+          <th:block th:if="${m.url != null}"> · <a th:href="${m.url}" target="_blank" rel="noopener noreferrer" th:text="${#strings.abbreviate(m.url, 60)}">https://...</a></th:block>
+        </small>
+      </div>
+      <span class="situacao" th:classappend="${m.publicado} ? 'situacao-ACEITO' : 'situacao-PENDENTE'" th:text="${m.publicado} ? 'Publicado' : 'Rascunho'">Rascunho</span>
+      <div class="acoes-linha" th:if="${editavel}">
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/materiais/{m}/mover(id=${turma.id},m=${m.id})}" th:unless="${ms.first}">
+          <input type="hidden" name="direcao" value="subir"><button class="btn btn-sm btn-secundario" type="submit" aria-label="Subir material" title="Subir"><svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg></button></form>
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/materiais/{m}/mover(id=${turma.id},m=${m.id})}" th:unless="${ms.last}">
+          <input type="hidden" name="direcao" value="descer"><button class="btn btn-sm btn-secundario" type="submit" aria-label="Descer material" title="Descer"><svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg></button></form>
+        <a class="btn btn-sm btn-secundario" th:href="@{/professor/turmas/{id}/conteudo/materiais/{m}/editar(id=${turma.id},m=${m.id})}">Editar</a>
+        <form method="post" th:action="@{/professor/turmas/{id}/conteudo/materiais/{m}/publicar(id=${turma.id},m=${m.id})}">
+          <input type="hidden" name="publicar" th:value="${!m.publicado}">
+          <button class="btn btn-sm btn-secundario" type="submit" th:text="${m.publicado} ? 'Despublicar' : 'Publicar'">Publicar</button></form>
+        <details class="recusar">
+          <summary class="btn btn-sm btn-perigo">Excluir</summary>
+          <form method="post" th:action="@{/professor/turmas/{id}/conteudo/materiais/{m}/excluir(id=${turma.id},m=${m.id})}">
+            <span class="dica">Excluir este material? Se for arquivo, ele é apagado e o espaço é liberado.</span>
+            <button class="btn btn-sm btn-perigo-cheio" type="submit">Excluir de Vez</button>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <div class="adicionar" th:if="${editavel}">
+      <span class="dica">Adicionar:</span>
+      <a class="btn btn-sm btn-secundario" th:each="tp : ${tipos}"
+         th:href="@{/professor/turmas/{id}/conteudo/topicos/{t}/materiais/novo(id=${turma.id},t=${t.id},tipo=${tp})}"
+         ><svg th:replace="~{fragments/icone :: icone(${tp.icone})}"></svg><span th:text="${tp.rotulo}">Arquivo</span></a>
+    </div>
+  </section>
+
+  <section class="panel" id="novo-topico" th:if="${editavel}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Novo Tópico</h2>
+    <form class="form-turma form-grade" method="post" th:action="@{/professor/turmas/{id}/conteudo/topicos(id=${turma.id})}">
+      <div class="field">
+        <label for="titulo">Título</label>
+        <input class="input" id="titulo" name="titulo" maxlength="150" th:value="${novoTitulo}" placeholder="Ex.: Aula 1 — Introdução a SQL" required>
+      </div>
+      <div class="field">
+        <label for="descricao">Descrição <span class="dica">(opcional)</span></label>
+        <textarea class="input textarea" id="descricao" name="descricao" maxlength="500" rows="2" th:text="${novaDescricao}"></textarea>
+      </div>
+      <div class="acoes-form"><button class="btn" type="submit">Criar Tópico</button></div>
+    </form>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

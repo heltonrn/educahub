@@ -73,7 +73,7 @@ class SegurancaENavegacaoTest {
 	@WithMockUser(username = "prof@teste.local", roles = { "PROFESSOR", "ALUNO" })
 	void dashboardDoProfessorRenderizaComSeletor() throws Exception {
 		mvc.perform(get("/dashboard/professor")).andExpect(status().isOk())
-				.andExpect(content().string(containsString("Visualizando como")))
+				.andExpect(content().string(containsString("Visualizando Como")))
 				.andExpect(content().string(containsString("Minhas Turmas")));
 	}
 

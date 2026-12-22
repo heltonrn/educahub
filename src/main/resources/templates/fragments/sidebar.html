@@ -8,41 +8,44 @@
     <div class="section-label">Menu principal</div>
     <nav class="nav" aria-label="Menu principal">
       <a th:href="@{/}" th:classappend="${perfilPagina != null} ? 'active'"
-         th:attr="aria-current=${perfilPagina != null} ? 'page'"><span class="ico" aria-hidden="true">▦</span>Dashboard</a>
+         th:attr="aria-current=${perfilPagina != null} ? 'page'"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('layout-dashboard')}"></svg></span>Dashboard</a>
 
       <th:block th:if="${perfil == 'ADMIN'}">
-        <a href="#"><span class="ico" aria-hidden="true">♙</span>Usuários e Professores</a>
-        <a href="#"><span class="ico" aria-hidden="true">▱</span>Banco de Questões</a>
-        <a href="#"><span class="ico" aria-hidden="true">⚑</span>Curadoria</a>
-        <a href="#"><span class="ico" aria-hidden="true">◔</span>Auditoria</a>
-        <a href="#"><span class="ico" aria-hidden="true">⚙</span>Configurações da Plataforma</a>
+        <a th:href="@{/admin/usuarios}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('users')}"></svg></span>Usuários</a>
+        <a th:href="@{/admin/convites}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-plus')}"></svg></span>Convites de Professores</a>
+        <a th:href="@{/admin/questoes}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>Banco Geral</a>
+        <a th:href="@{/admin/categorias}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('folder-tree')}"></svg></span>Categorias de Questões</a>
+        <a th:href="@{/admin/tecnologias}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('code')}"></svg></span>Catálogo de Tecnologias</a>
+        <a th:href="@{/admin/curadoria}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>Curadoria</a>
+        <a th:href="@{/admin/armazenamento}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('hard-drive')}"></svg></span>Armazenamento</a>
+        <a th:href="@{/admin/emails}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Registro de E-mails</a>
       </th:block>
 
       <th:block th:if="${perfil == 'PROFESSOR' or perfil == 'ASSISTENTE'}">
-        <a href="#"><span class="ico" aria-hidden="true">▣</span>Minhas Turmas</a>
-        <a href="#"><span class="ico" aria-hidden="true">▤</span>Materiais</a>
-        <a href="#"><span class="ico" aria-hidden="true">☑</span>Simulados</a>
-        <a th:if="${perfil == 'PROFESSOR'}" href="#"><span class="ico" aria-hidden="true">▱</span>Banco de Questões</a>
-        <a href="#"><span class="ico" aria-hidden="true">☷</span>Fórum</a>
-        <a href="#"><span class="ico" aria-hidden="true">⚑</span>Comunicados</a>
-        <a href="#"><span class="ico" aria-hidden="true">♙</span>Solicitações</a>
+        <a th:href="${perfil == 'PROFESSOR'} ? @{/professor/turmas} : @{/assistente/turmas}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Minhas Turmas</a>
+        <a th:href="@{/materiais(como='equipe')}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></span>Materiais</a>
+        <a th:href="${perfil == 'PROFESSOR'} ? @{/professor/simulados} : @{/assistente/turmas}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Simulados</a>
+        <a th:if="${perfil == 'PROFESSOR'}" th:href="@{/professor/questoes}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>Banco de Questões</a>
+        <a th:href="@{/forum}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span>Fórum</a>
+        <a th:href="@{/forum}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('megaphone')}"></svg></span>Comunicados</a>
+        <a th:if="${perfil == 'PROFESSOR'}" th:href="@{/professor/solicitacoes}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-check')}"></svg></span>Solicitações</a>
       </th:block>
 
       <th:block th:if="${perfil == 'ALUNO'}">
-        <a href="#"><span class="ico" aria-hidden="true">▣</span>Minhas Turmas</a>
-        <a href="#"><span class="ico" aria-hidden="true">▤</span>Materiais</a>
-        <a href="#"><span class="ico" aria-hidden="true">☑</span>Simulados</a>
-        <a href="#"><span class="ico" aria-hidden="true">◷</span>Meus Resultados</a>
-        <a href="#"><span class="ico" aria-hidden="true">☷</span>Fórum</a>
+        <a th:href="@{/aluno/turmas}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Minhas Turmas</a>
+        <a th:href="@{/materiais(como='aluno')}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></span>Materiais</a>
+        <a th:href="@{/aluno/simulados}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Simulados</a>
+        <a th:href="@{/aluno/simulados} + '#resultados'"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Meus Resultados</a>
+        <a th:href="@{/forum}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span>Fórum</a>
       </th:block>
 
-      <a href="#"><span class="ico" aria-hidden="true">◔</span>Notificações</a>
+      <a th:href="@{/notificacoes}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('bell')}"></svg></span>Notificações<span class="tag tone-plum menu-contador" th:if="${layout != null and layout.naoLidas > 0}" th:text="${layout.naoLidas}">3</span></a>
     </nav>
   </div>
   <div class="side-bottom">
     <div class="section-label">Preferências</div>
     <nav class="nav" aria-label="Preferências">
-      <a href="#"><span class="ico" aria-hidden="true">♙</span>Meu Perfil</a>
+      <a th:href="@{/meu-perfil}"><span class="ico" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user')}"></svg></span>Meu Perfil</a>
     </nav>
     <div class="help-box"><b>Educar é compartilhar.</b><p>Organize suas aulas, acompanhe suas turmas e incentive novas descobertas.</p></div>
     <div class="user-mini" th:if="${layout != null}">

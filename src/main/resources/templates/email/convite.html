@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Seu Convite para o EducaHub', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px" th:text="${saudacao}">Olá!</p>
+  <p style="margin:0 0 16px">Você foi convidado(a) para acessar o EducaHub como <strong th:text="${papel}">professor</strong>. Para criar sua conta, defina sua senha no botão abaixo.</p>
+  <p style="margin:0 0 20px"><a th:href="${link}" href="#" style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Criar Minha Conta</a></p>
+  <p style="margin:0 0 8px;color:#68736D;font-size:13px">O link vale até <span th:text="${validade}">21/12/2026 às 18:00</span> e pode ser usado uma única vez.</p>
+  <p style="margin:0;color:#68736D;font-size:13px">Se você não esperava este convite, ignore este e-mail.</p>
+</div>
+</body>
+</html>

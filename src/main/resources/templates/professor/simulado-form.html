@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulado</title></head>
+<body>
+<section class="content" th:with="edicao=${simulado != null}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}/simulados(id=${turma.id})}" th:text="${turma.nome} + ' · Simulados'">Turma</a></div>
+      <h1 th:text="${edicao} ? 'Configurar Simulado' : 'Novo Simulado'">Novo Simulado</h1>
+      <p class="welcome">Defina as regras do simulado. As questões você escolhe no passo seguinte.</p></div>
+  </div>
+
+  <section class="panel">
+    <form method="post" class="form-grade"
+          th:action="${edicao} ? @{/professor/turmas/{id}/simulados/{s}/editar(id=${turma.id},s=${simulado.id})} : @{/professor/turmas/{id}/simulados(id=${turma.id})}">
+      <div class="field campo-largo">
+        <label for="titulo">Título</label>
+        <input class="input" id="titulo" name="titulo" maxlength="150" required th:value="${form.titulo}" placeholder="Ex.: Simulado 1: Modelagem de Dados">
+      </div>
+      <div class="field campo-largo">
+        <label for="instrucoes">Instruções <span class="dica">(opcional, o aluno lê antes de começar)</span></label>
+        <textarea class="input textarea" id="instrucoes" name="instrucoes" rows="3" maxlength="2000" th:text="${form.instrucoes}"></textarea>
+      </div>
+
+      <fieldset class="campo-largo opcoes-bloco">
+        <legend>Como as Questões São Definidas</legend>
+        <p class="dica" th:if="${temTentativas}">O simulado já tem tentativas, então o modo não pode mudar.</p>
+        <label class="opcao-cartao" th:each="m : ${modos}">
+          <input type="radio" name="modo" th:value="${m}" th:checked="${m == form.modo}" required
+                 th:disabled="${temTentativas and m != form.modo}">
+          <span><b th:text="${m.rotulo}">Questões Escolhidas</b><small th:text="${m.explicacao}">Explicação</small></span>
+        </label>
+        <p class="dica" th:if="${edicao and !temTentativas}">Trocar o modo apaga a composição atual e volta o simulado para rascunho.</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="maxTentativas">Tentativas por Aluno</label>
+        <input class="input" id="maxTentativas" name="maxTentativas" type="number" min="1" th:max="${limiteTentativas}"
+               th:value="${form.maxTentativas}" placeholder="Ilimitadas">
+        <small class="dica">Deixe em branco para ilimitadas. Vale a maior nota.</small>
+      </div>
+      <div class="field">
+        <label for="encerraEm">Encerra em <span class="dica">(opcional)</span></label>
+        <input class="input" id="encerraEm" name="encerraEm" type="datetime-local" th:value="${form.encerraEm}">
+        <small class="dica">Horário de Brasília. Sem data, fica aberto até você voltar para rascunho ou a turma encerrar. Não há cronômetro.</small>
+      </div>
+
+      <div class="field campo-largo">
+        <span class="rotulo-campo">Embaralhar</span>
+        <div class="opcoes-linha">
+          <label class="check"><input type="checkbox" name="embaralharQuestoes" value="true" th:checked="${form.embaralharQuestoes}"> Ordem das Questões</label>
+          <label class="check"><input type="checkbox" name="embaralharAlternativas" value="true" th:checked="${form.embaralharAlternativas}"> Ordem das Alternativas</label>
+        </div>
+        <small class="dica">Cada tentativa recebe uma ordem própria.</small>
+      </div>
+
+      <div class="field campo-largo">
+        <span class="rotulo-campo">Banco Geral</span>
+        <label class="check"><input type="checkbox" name="usarBancoGeral" value="true" th:checked="${form.usarBancoGeral}"> Sortear Também do Banco Geral</label>
+        <small class="dica">Vale para o sorteio por regra: além das suas questões, entram as do banco geral da plataforma. Na escolha manual, você já pode adicionar questões do banco geral uma a uma.</small>
+      </div>
+
+      <div class="acoes-form">
+        <button class="btn" type="submit" th:text="${edicao} ? 'Salvar' : 'Criar e Escolher Questões'">Criar</button>
+        <a class="btn btn-secundario" th:href="${edicao} ? @{/professor/turmas/{id}/simulados/{s}(id=${turma.id},s=${simulado.id})} : @{/professor/turmas/{id}/simulados(id=${turma.id})}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

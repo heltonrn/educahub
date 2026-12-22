@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulado em Andamento</title></head>
+<body>
+<section class="content" th:with="sim=${t.simulado}, tent=${t.tentativa}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/aluno/turmas/{id}/simulados/{s}(id=${t.turma.id},s=${sim.id})}" th:text="${t.turma.nome} + ' · ' + ${sim.titulo}">Simulado</a></div>
+      <h1 th:text="${sim.titulo}">Simulado</h1>
+      <p class="welcome"><span th:text="${tent.numero} + 'ª tentativa'">1ª tentativa</span>
+        <th:block th:if="${sim.encerraEm != null}"> · encerra em <b th:text="${#temporals.format(sim.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">20/12</b></th:block></p>
+    </div>
+  </div>
+
+  <form method="post" class="prova" th:action="@{/aluno/tentativas/{t}(t=${tent.id})}"
+        th:attr="data-prova=@{/aluno/tentativas/{t}/responder(t=${tent.id})}">
+    <div class="prova-status panel" aria-live="polite">
+      <span><b data-prova-contagem th:text="${t.respondidas}">0</b> de <b th:text="${#lists.size(t.questoes)}">10</b> respondidas</span>
+      <span class="dica" data-prova-salvo>Cada resposta é salva ao clicar.</span>
+    </div>
+
+    <fieldset class="panel questao-prova" th:each="q : ${t.questoes}" th:id="'q-' + ${q.ordem}">
+      <legend class="sr-only" th:text="'Questão ' + ${q.ordem + 1}">Questão 1</legend>
+      <div class="questao-meta">
+        <span class="topico-numero" th:text="${q.ordem + 1}">1</span>
+        <span class="tag tone-petrol" th:text="${q.categoria}">Categoria</span>
+      </div>
+      <div class="questao-enunciado texto-rico" th:utext="${q.enunciadoHtml}">Enunciado</div>
+      <label class="alternativa-prova" th:each="texto, st : ${q.alternativas}">
+        <input type="radio" th:name="'q' + ${q.ordem}" th:value="${st.index}" th:checked="${q.resposta != null and q.resposta == st.index}"
+               th:attr="data-ordem=${q.ordem}">
+        <b th:text="${q.letra(st.index)} + ')'">A)</b> <span th:text="${texto}">Texto</span>
+      </label>
+    </fieldset>
+
+    <div class="panel acoes-prova">
+      <p class="dica">Ao finalizar, a tentativa é corrigida e não pode mais ser alterada. Questões em branco contam como erro.</p>
+      <div class="acoes-form">
+        <button class="btn" type="submit" name="acao" value="finalizar">Finalizar e Ver Resultado</button>
+        <button class="btn btn-secundario" type="submit" name="acao" value="salvar">Salvar Respostas</button>
+      </div>
+    </div>
+  </form>
+</section>
+</body>
+</html>

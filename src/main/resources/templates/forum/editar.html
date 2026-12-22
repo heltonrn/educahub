@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Editar no Fórum</title></head>
+<body>
+<section class="content" th:with="base='/turmas/' + ${turma.id} + '/forum'">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{${base}}">Fórum · <span th:text="${turma.nome}">Turma</span></a></div>
+      <h1 th:text="${publicacao != null} ? 'Editar Publicação' : 'Editar Comentário'">Editar</h1>
+      <p class="welcome">Depois de salvar, o conteúdo passa a mostrar a indicação "Editada". A versão anterior fica guardada para auditoria.</p></div>
+  </div>
+  <section class="panel">
+    <form method="post" class="form-grade" th:if="${publicacao != null}" th:action="@{${base} + '/' + ${publicacao.id} + '/editar'}">
+      <div class="field campo-largo">
+        <label for="titulo">Título</label>
+        <input class="input" id="titulo" name="titulo" maxlength="150" required th:value="${publicacao.titulo}">
+      </div>
+      <div class="field campo-largo">
+        <label for="texto">Texto</label>
+        <textarea class="input textarea" id="texto" name="texto" rows="8" maxlength="10000" required th:text="${publicacao.texto}"></textarea>
+      </div>
+      <div class="acoes-form">
+        <button class="btn" type="submit">Salvar</button>
+        <a class="btn btn-secundario" th:href="@{${base} + '/' + ${publicacao.id}}">Cancelar</a>
+      </div>
+    </form>
+    <form method="post" class="form-grade" th:if="${comentario != null}" th:action="@{${base} + '/comentarios/' + ${comentario.id} + '/editar'}">
+      <div class="field campo-largo">
+        <label for="texto-c">Comentário</label>
+        <textarea class="input textarea" id="texto-c" name="texto" rows="5" maxlength="4000" required th:text="${comentario.texto}"></textarea>
+      </div>
+      <div class="acoes-form">
+        <button class="btn" type="submit">Salvar</button>
+        <a class="btn btn-secundario" th:href="@{${base} + '/' + ${comentario.publicacaoId}}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

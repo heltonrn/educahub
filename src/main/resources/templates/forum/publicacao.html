@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Fórum</title></head>
+<body>
+<section class="content" th:with="p=${detalhe.publicacao}, base='/turmas/' + ${turma.id} + '/forum'">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{${base}}">Fórum · <span th:text="${turma.nome}">Turma</span></a></div>
+      <h1 th:text="${p.titulo}">Título</h1>
+      <p class="welcome">
+        <span class="tag tone-mustard" th:if="${p.comunicado}">Comunicado</span>
+        <a th:replace="~{fragments/cartao :: nome(${p.autorId}, ${detalhe.autor})}"></a><span class="tag tone-petrol tag-mini" th:if="${detalhe.autorDaEquipe}">Equipe</span>
+        · <span th:text="${#temporals.format(p.criadoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12/2026 10:00</span>
+        <span class="editada" th:if="${p.editada}" th:title="'Última edição em ' + ${#temporals.format(p.editadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}"> · Editada</span>
+      </p></div>
+  </div>
+
+  <section class="panel">
+    <div class="texto-forum" th:text="${p.texto}">Texto</div>
+    <div class="acoes-linha">
+      <form method="post" th:action="@{${base} + '/' + ${p.id} + '/fixar'}" th:if="${acesso.equipe and p.comunicado and acesso.podeEscrever()}">
+        <input type="hidden" name="fixar" th:value="${!p.fixada}">
+        <button class="btn btn-sm btn-secundario" type="submit"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('pin')}"></svg></span><th:block th:text="${p.fixada} ? 'Desafixar' : 'Fixar no Topo'">Fixar</th:block></button>
+      </form>
+      <a class="btn btn-sm btn-secundario" th:if="${detalhe.podeEditar}" th:href="@{${base} + '/' + ${p.id} + '/editar'}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('pencil')}"></svg></span>Editar</a>
+      <details class="confirmar" th:if="${detalhe.podeExcluir}">
+        <summary class="btn btn-sm btn-perigo"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('trash-2')}"></svg></span>Excluir</summary>
+        <form method="post" th:action="@{${base} + '/' + ${p.id} + '/excluir'}">
+          <p class="dica" th:text="${#lists.isEmpty(detalhe.comentarios)} ? 'A publicação sai do fórum.' : 'A publicação e todos os ' + ${#lists.size(detalhe.comentarios)} + ' comentário(s) e respostas saem do fórum.'">Confirma?</p>
+          <button class="btn btn-sm btn-perigo-cheio" type="submit">Confirmar Exclusão</button>
+        </form>
+      </details>
+      <details class="confirmar" th:if="${detalhe.podeDenunciar}">
+        <summary class="btn btn-sm btn-secundario"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('flag')}"></svg></span>Denunciar</summary>
+        <form method="post" th:action="@{${base} + '/' + ${p.id} + '/denunciar'}" class="form-denuncia">
+          <th:block th:replace="~{forum/publicacao :: campos-denuncia('p' + ${p.id})}"></th:block>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" th:unless="${p.comunicado}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span>Comentários
+      <small class="contagem" th:text="'(' + ${#lists.size(detalhe.comentarios)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(detalhe.comentarios)}">Ninguém comentou ainda.</p>
+
+    <article class="comentario" th:each="n : ${detalhe.comentarios}" th:with="c=${n.comentario}"
+             th:id="'comentario-' + ${c.id}" th:classappend="'nivel-' + ${n.profundidade > 4 ? 4 : n.profundidade}">
+      <div class="comentario-cabeca">
+        <b><a th:replace="~{fragments/cartao :: nome(${c.autorId}, ${n.autor})}"></a></b><span class="tag tone-petrol tag-mini" th:if="${n.autorDaEquipe}">Equipe</span>
+        <small th:text="${#temporals.format(c.criadoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">15/12/2026 10:00</small>
+        <small class="editada" th:if="${c.editada}" th:title="'Última edição em ' + ${#temporals.format(c.editadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">Editada</small>
+      </div>
+      <div class="texto-forum" th:text="${c.texto}">Texto</div>
+      <div class="acoes-linha">
+        <details class="responder" th:if="${acesso.podeEscrever()}">
+          <summary class="btn btn-sm btn-secundario"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('reply')}"></svg></span>Responder</summary>
+          <form method="post" th:action="@{${base} + '/' + ${p.id} + '/comentarios'}">
+            <input type="hidden" name="paiId" th:value="${c.id}">
+            <label class="sr-only" th:for="'resp-' + ${c.id}">Sua resposta</label>
+            <textarea class="input textarea" th:id="'resp-' + ${c.id}" name="texto" rows="3" maxlength="4000" required></textarea>
+            <button class="btn btn-sm" type="submit">Publicar Resposta</button>
+          </form>
+        </details>
+        <a class="btn btn-sm btn-secundario" th:if="${n.podeEditar}" th:href="@{${base} + '/comentarios/' + ${c.id} + '/editar'}">Editar</a>
+        <form method="post" th:if="${n.podeExcluir}" th:action="@{${base} + '/comentarios/' + ${c.id} + '/excluir'}">
+          <button class="btn btn-sm btn-perigo" type="submit">Excluir</button>
+        </form>
+        <details class="confirmar" th:if="${n.podeDenunciar}">
+          <summary class="btn btn-sm btn-secundario"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('flag')}"></svg></span>Denunciar</summary>
+          <form method="post" th:action="@{${base} + '/comentarios/' + ${c.id} + '/denunciar'}" class="form-denuncia">
+            <th:block th:replace="~{forum/publicacao :: campos-denuncia('c' + ${c.id})}"></th:block>
+          </form>
+        </details>
+      </div>
+    </article>
+
+    <form method="post" class="form-comentar" th:if="${acesso.podeEscrever()}" th:action="@{${base} + '/' + ${p.id} + '/comentarios'}">
+      <label for="novo-comentario">Seu Comentário</label>
+      <textarea class="input textarea" id="novo-comentario" name="texto" rows="3" maxlength="4000" required></textarea>
+      <div class="acoes-form"><button class="btn" type="submit">Comentar</button></div>
+    </form>
+  </section>
+  <p class="dica" th:if="${p.comunicado}">Comunicados não recebem comentários. Dúvidas sobre o aviso podem ir para uma discussão.</p>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+
+<!-- Campos do formulário de denúncia (motivo obrigatório, descrição opcional). -->
+<th:block th:fragment="campos-denuncia(sufixo)">
+  <p class="dica">Só a equipe da turma vê quem denunciou. O autor não é avisado.</p>
+  <label th:for="'motivo-' + ${sufixo}">Motivo</label>
+  <select class="input" th:id="'motivo-' + ${sufixo}" name="motivo" required>
+    <option value="">Escolha…</option>
+    <option th:each="m : ${motivos}" th:value="${m}" th:text="${m.rotulo}">Motivo</option>
+  </select>
+  <label th:for="'desc-' + ${sufixo}">Descrição <span class="dica">(opcional)</span></label>
+  <textarea class="input textarea" th:id="'desc-' + ${sufixo}" name="descricao" rows="2" maxlength="1000"></textarea>
+  <button class="btn btn-sm btn-perigo-cheio" type="submit">Enviar Denúncia</button>
+</th:block>
+</body>
+</html>

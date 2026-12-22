@@ -5,12 +5,21 @@
 <body>
 <section class="content">
   <div class="heading">
-    <div><div class="kicker">Área do administrador</div><h1>Dashboard</h1>
+    <div><div class="kicker">Área do Administrador</div><h1>Dashboard</h1>
       <p class="welcome">Gestão de professores, banco geral de questões, curadoria, configurações e auditoria.</p></div>
   </div>
+  <section class="panel" th:if="${curadoria != null}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>Banco de Questões</h2>
+    <p class="panel-intro"><b th:text="${curadoria.naoRevisadas}">0</b> questão(ões) de professores aguardando revisão ·
+      <b th:text="${curadoria.noBancoGeral}">0</b> questão(ões) ativas no banco geral.</p>
+    <div class="acoes-form">
+      <a class="btn btn-sm" th:href="@{/admin/curadoria}">Abrir Curadoria</a>
+      <a class="btn btn-sm btn-secundario" th:href="@{/admin/questoes}">Ver Banco Geral</a>
+    </div>
+  </section>
   <section class="panel em-construcao">
-    <h2 class="panel-title"><span aria-hidden="true">✧</span>Em construção</h2>
-    <p>Este painel será montado nas próximas fases. O layout, o menu e o seletor "Visualizando como" já funcionam.</p>
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('sparkles')}"></svg></span>Em Construção</h2>
+    <p>Os demais indicadores (professores, auditoria e configurações) entram nas próximas fases.</p>
   </section>
   <div class="foot">EducaHub · Ambiente de aprendizagem</div>
 </section>

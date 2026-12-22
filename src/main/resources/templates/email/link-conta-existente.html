@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Entrar na Turma', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">Recebemos um pedido para entrar na turma <strong th:text="${turma}">turma</strong> com este e-mail, que já tem conta no EducaHub. Para pedir a matrícula, abra o link da turma, entre com seu e-mail e senha e confirme.</p>
+  <p style="margin:0 0 20px"><a th:href="${link}" href="#" style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Abrir a Turma</a></p>
+  <p style="margin:0;color:#68736D;font-size:13px">Se não foi você, ignore este e-mail.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Resultado do Simulado</title></head>
+<body>
+<section class="content" th:with="sim=${t.simulado}, tent=${t.tentativa}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/aluno/turmas/{id}/simulados/{s}(id=${t.turma.id},s=${sim.id})}" th:text="${t.turma.nome} + ' · ' + ${sim.titulo}">Simulado</a></div>
+      <h1>Resultado</h1>
+      <p class="welcome"><span th:text="${tent.numero} + 'ª tentativa'">1ª tentativa</span>
+        · finalizada em <span th:text="${#temporals.format(tent.finalizadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12</span></p>
+    </div>
+    <a class="btn btn-secundario" th:href="@{/aluno/simulados}">Meus Simulados</a>
+  </div>
+
+  <div class="metricas-resumo">
+    <div class="panel resumo-item resumo-nota"><small>Nota</small><b th:text="${#numbers.formatDecimal(tent.nota, 1, 1, 'COMMA')}">8,0</b></div>
+    <div class="panel resumo-item"><small>Acertos</small><b th:text="${tent.acertos} + ' de ' + ${tent.total}">8 de 10</b></div>
+    <div class="panel resumo-item"><small>Em Branco</small><b th:text="${tent.total - t.respondidas}">0</b></div>
+  </div>
+
+  <section class="panel questao-prova" th:each="q : ${t.questoes}" th:classappend="${q.acertou} ? 'q-certa' : 'q-errada'">
+    <div class="questao-meta">
+      <span class="topico-numero" th:text="${q.ordem + 1}">1</span>
+      <span class="tag tone-petrol" th:text="${q.categoria}">Categoria</span>
+      <span class="situacao situacao-ACEITO" th:if="${q.acertou}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-check')}"></svg></span> Acertou</span>
+      <span class="situacao situacao-m-RECUSADA" th:if="${!q.acertou and q.respondida}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-x')}"></svg></span> Errou</span>
+      <span class="situacao situacao-VENCIDO" th:unless="${q.respondida}">Em Branco</span>
+    </div>
+    <div class="questao-enunciado texto-rico" th:utext="${q.enunciadoHtml}">Enunciado</div>
+    <ol class="alternativas-lista">
+      <li th:each="texto, st : ${q.alternativas}"
+          th:classappend="(${st.index == q.correta} ? 'alt-correta' : '') + (${q.resposta != null and q.resposta == st.index and st.index != q.correta} ? ' alt-errada' : '')">
+        <b th:text="${q.letra(st.index)} + ')'">A)</b> <span th:text="${texto}">Texto</span>
+        <small class="alt-nota" th:if="${st.index == q.correta}">Correta</small>
+        <small class="alt-nota" th:if="${q.resposta != null and q.resposta == st.index}">Sua resposta</small>
+      </li>
+    </ol>
+    <p class="justificativa" th:if="${q.justificativa}"><b>Justificativa:</b> <span th:text="${q.justificativa}">Porque…</span></p>
+  </section>
+</section>
+</body>
+</html>

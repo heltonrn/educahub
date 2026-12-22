@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Perfil da Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1>Perfil da Turma</h1>
+      <p class="welcome" th:text="'Resumo do que os alunos declararam no perfil. ' + ${resumo.preenchidos} + ' de ' + ${resumo.total} + ' alunos preencheram (' + ${resumo.percentualPreenchido} + '%).'">Resumo.</p></div>
+    <div class="acoes-form">
+      <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}/perfil.csv(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('download')}"></svg></span>Baixar Planilha (CSV)</a>
+    </div>
+  </div>
+
+  <div class="grade-resumo">
+    <section class="panel"><h2 class="panel-title">Situação Profissional</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(resumo.situacoes)}">Ninguém informou ainda.</p>
+      <ul class="ranking"><li th:each="c : ${resumo.situacoes}"><span th:text="${c.rotulo}">Estudante</span><progress class="barra" max="100" th:value="${c.percentual}" th:attr="aria-label=${c.percentual} + '%'"></progress><b th:text="${c.quantidade}">3</b></li></ul></section>
+    <section class="panel"><h2 class="panel-title">Tecnologias Mais Declaradas</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(resumo.tecnologias)}">Ninguém informou ainda.</p>
+      <ul class="ranking tom-petroleo"><li th:each="c : ${resumo.tecnologias}"><span th:text="${c.rotulo}">Java</span><progress class="barra" max="100" th:value="${c.percentual}" th:attr="aria-label=${c.percentual} + '%'"></progress><b th:text="${c.quantidade}">3</b></li></ul></section>
+    <section class="panel"><h2 class="panel-title">O Que Querem Aprender</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(resumo.interesses)}">Ninguém informou ainda.</p>
+      <ul class="ranking tom-mostarda"><li th:each="c : ${resumo.interesses}"><span th:text="${c.rotulo}">Docker</span><progress class="barra" max="100" th:value="${c.percentual}" th:attr="aria-label=${c.percentual} + '%'"></progress><b th:text="${c.quantidade}">3</b></li></ul></section>
+    <section class="panel"><h2 class="panel-title">Objetivos</h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(resumo.objetivos)}">Ninguém informou ainda.</p>
+      <ul class="ranking tom-ameixa"><li th:each="c : ${resumo.objetivos}"><span th:text="${c.rotulo}">Objetivo</span><progress class="barra" max="100" th:value="${c.percentual}" th:attr="aria-label=${c.percentual} + '%'"></progress><b th:text="${c.quantidade}">3</b></li></ul></section>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('users')}"></svg></span>Alunos <small class="contagem" th:text="'(' + ${#lists.size(resumo.alunos)} + ')'">(0)</small></h2>
+    <form class="form-grade form-grade-4 filtros" method="get" th:action="@{/professor/turmas/{id}/perfil(id=${turma.id})}">
+      <div class="field"><label for="f-sit">Situação</label>
+        <select class="input" id="f-sit" name="situacao"><option value="">Todas</option>
+          <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.resumo}" th:selected="${situacao == s}">Situação</option></select></div>
+      <div class="field"><label for="f-sabe">Sabe</label>
+        <select class="input" id="f-sabe" name="sabe"><option value="">Qualquer</option>
+          <optgroup th:each="g : ${catalogo}" th:label="${g.grupo.rotulo}">
+            <option th:each="t : ${g.itens}" th:value="${t.id}" th:text="${t.nome}" th:selected="${sabe == t.id}">Java</option></optgroup></select></div>
+      <div class="field"><label for="f-apr">Quer Aprender</label>
+        <select class="input" id="f-apr" name="aprender"><option value="">Qualquer</option>
+          <optgroup th:each="g : ${catalogo}" th:label="${g.grupo.rotulo}">
+            <option th:each="t : ${g.itens}" th:value="${t.id}" th:text="${t.nome}" th:selected="${aprender == t.id}">Java</option></optgroup></select></div>
+      <div class="field campo-acao"><button class="btn btn-secundario" type="submit">Filtrar</button></div>
+    </form>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(resumo.alunos)}">Nenhum aluno com esses filtros.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(resumo.alunos)}">
+      <table class="tabela">
+        <thead><tr><th>Aluno</th><th>Situação</th><th>Atuação e Nível</th><th>Principais Tecnologias</th><th>Quer Aprender</th><th>Atualizado</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${resumo.alunos}">
+          <td><a th:replace="~{fragments/cartao :: nome(${l.usuarioId}, ${l.nome})}"></a></td>
+          <td th:text="${l.situacao} ?: '—'">Estágio em TI</td>
+          <td th:text="${l.atuacao} ?: '—'">QA · Estágio</td>
+          <td><span class="chip-mini" th:each="t : ${l.tecnologias}" th:text="${t.nome} + ' · ' + ${t.nivelCurto}">Java · Int.</span><span th:if="${#lists.isEmpty(l.tecnologias)}">—</span></td>
+          <td><span class="chip-mini aprender" th:each="t : ${l.interesses}" th:text="${t}">Spring Boot</span><span th:if="${#lists.isEmpty(l.interesses)}">—</span></td>
+          <td th:text="${l.atualizadoEm != null} ? ${#temporals.format(l.atualizadoEm.atZone(fuso), 'dd/MM/yyyy')} : 'Não preenchido'">15/12/2026</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

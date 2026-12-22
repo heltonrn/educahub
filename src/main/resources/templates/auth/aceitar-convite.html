@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EducaHub | Criar Sua Conta</title>
+<link th:replace="~{fragments/marca :: favicon}">
+<link rel="stylesheet" th:href="@{/css/educahub.css}">
+</head>
+<body class="pagina-auth">
+<main class="auth-card">
+  <a th:replace="~{fragments/marca :: logo}"></a>
+  <h1>Criar Sua Conta</h1>
+  <p class="welcome">Você foi convidado(a) como <strong th:text="${convite.tipo.descricao}">professor</strong>. Defina seu nome e sua senha para entrar.</p>
+
+  <div class="alert alert-error show" role="alert" th:if="${erro != null}">
+    <span aria-hidden="true">!</span><span th:text="${erro}">Erro</span>
+  </div>
+
+  <form class="auth-form" method="post" th:action="@{/convite/{t}(t=${token})}">
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input class="input" id="email" type="email" th:value="${convite.email}" readonly>
+    </div>
+    <div class="field">
+      <label for="nome">Nome Completo</label>
+      <input class="input" id="nome" name="nome" type="text" maxlength="150" autocomplete="name" th:value="${nome}" required autofocus>
+    </div>
+    <div class="field">
+      <label for="senha">Senha</label>
+      <div class="input-wrap">
+        <input class="input" id="senha" name="senha" type="password" minlength="8" autocomplete="new-password" aria-describedby="senha-dica" required>
+        <button class="input-action" type="button" aria-label="Mostrar senha" aria-pressed="false" data-toggle-password="senha"><svg th:replace="~{fragments/marca :: olho}"></svg></button>
+      </div>
+      <small id="senha-dica" class="dica">Pelo menos 8 caracteres. Uma frase fácil de lembrar funciona bem.</small>
+    </div>
+    <div class="field">
+      <label for="confirmacao">Confirme a Senha</label>
+      <input class="input" id="confirmacao" name="confirmacao" type="password" minlength="8" autocomplete="new-password" required>
+    </div>
+    <button class="btn btn-block" type="submit">Criar Conta</button>
+  </form>
+  <p class="auth-foot">O link do convite vale uma única vez.</p>
+</main>
+<script th:src="@{/js/educahub.js}"></script>
+</body>
+</html>

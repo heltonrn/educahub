@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EducaHub | Entrar na Turma</title>
+<link th:replace="~{fragments/marca :: favicon}">
+<link rel="stylesheet" th:href="@{/css/educahub.css}">
+</head>
+<body class="pagina-auth">
+<main class="auth-card">
+  <a th:replace="~{fragments/marca :: logo}"></a>
+  <h1>Entrar na Turma</h1>
+  <p class="welcome">
+    <strong th:text="${turma.nome}">Banco de Dados</strong><br>
+    <span th:text="${turma.tipo.rotulo}">Turma Regular</span> · <span th:text="${turma.disciplina}">Disciplina</span><span th:if="${turma.codigo}" th:text="' · ' + ${turma.codigo}"></span>
+    · Professor(a) <span th:text="${professor}">Nome</span>
+  </p>
+
+  <div class="alert alert-error show" role="alert" th:if="${erro != null}">
+    <span aria-hidden="true">!</span><span th:text="${erro}">Erro</span>
+  </div>
+
+  <th:block th:if="${logado != null}">
+    <p class="auth-note">Você está conectado(a) como <b th:text="${logado.email}">voce@exemplo.com</b>.
+      <th:block th:text="${turma.complementar} ? 'Nesta turma complementar, você entra na hora e pode sair quando quiser.' : 'O professor precisa aprovar o seu pedido.'">O professor precisa aprovar o seu pedido.</th:block></p>
+    <form method="post" th:action="@{/t/{t}/solicitar(t=${token})}">
+      <button class="btn btn-block" type="submit" th:text="${turma.complementar} ? 'Entrar na Turma' : 'Pedir Matrícula'">Pedir Matrícula</button>
+    </form>
+  </th:block>
+
+  <th:block th:if="${logado == null}">
+    <div class="alert alert-success show" role="status" th:if="${enviado != null}">
+      <span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-check')}"></svg></span>
+      <span>Pronto. Se o e-mail informado puder usar o link, você vai receber uma mensagem com o próximo passo. Confira também a caixa de spam.</span>
+    </div>
+    <th:block th:if="${enviado == null}">
+      <p class="auth-note">Já tem conta no EducaHub? <a th:href="@{/t/{t}/entrar(t=${token})}">Entre</a> <th:block th:text="${turma.complementar} ? 'e participe da turma.' : 'e peça a matrícula.'">e peça a matrícula.</th:block>
+        Ainda não tem? Informe nome e e-mail: vamos mandar um link para confirmar o e-mail e criar a sua senha.</p>
+      <form class="auth-form" method="post" th:action="@{/t/{t}(t=${token})}">
+        <div class="field">
+          <label for="nome">Nome Completo</label>
+          <input class="input" id="nome" name="nome" type="text" maxlength="150" autocomplete="name" th:value="${nome}" required>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input class="input" id="email" name="email" type="email" maxlength="254" autocomplete="email" th:value="${email}" required>
+        </div>
+        <button class="btn btn-block" type="submit">Enviar</button>
+      </form>
+    </th:block>
+  </th:block>
+  <p class="auth-foot" th:text="${turma.complementar} ? 'Turma complementar: o ingresso é imediato.' : 'A matrícula só vale depois da aprovação do professor.'">A matrícula só vale depois da aprovação do professor.</p>
+</main>
+</body>
+</html>

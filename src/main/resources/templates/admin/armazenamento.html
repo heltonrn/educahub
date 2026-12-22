@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Armazenamento</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Administrador</div><h1>Armazenamento</h1>
+      <p class="welcome">Limites para os arquivos dos materiais e consumo atual. As mudanças valem na hora, para os próximos envios.</p></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('settings')}"></svg></span>Limites e Formatos</h2>
+    <form class="form-turma" method="post" th:action="@{/admin/armazenamento}">
+      <div class="campos-limite">
+        <div class="field">
+          <label for="maxArquivoMb">Máximo por Arquivo (MB)</label>
+          <input class="input" id="maxArquivoMb" name="maxArquivoMb" type="number" min="1" th:max="${teto}" th:value="${config.maxArquivoMb}" required>
+          <small class="dica" th:text="'Teto do servidor: ' + ${teto} + ' MB'">Teto do servidor: 50 MB</small>
+        </div>
+        <div class="field">
+          <label for="limiteTurmaMb">Limite por Turma (MB)</label>
+          <input class="input" id="limiteTurmaMb" name="limiteTurmaMb" type="number" min="1" th:value="${config.limiteTurmaMb}" required>
+        </div>
+        <div class="field">
+          <label for="limiteProfessorMb">Limite por Professor (MB)</label>
+          <input class="input" id="limiteProfessorMb" name="limiteProfessorMb" type="number" min="1" th:value="${config.limiteProfessorMb}" required>
+          <small class="dica">Soma de todas as turmas do professor. 1024 MB = 1 GB.</small>
+        </div>
+      </div>
+      <fieldset class="field cores">
+        <legend>Formatos Permitidos</legend>
+        <label class="cor" th:each="f : ${formatos}">
+          <input type="checkbox" name="formatos" th:value="${f}" th:checked="${config.formatosPermitidos.contains(f)}">
+          <span th:text="${f.rotulo}">PDF</span>
+        </label>
+      </fieldset>
+      <button class="btn" type="submit">Salvar Limites</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('hard-drive')}"></svg></span>Consumo</h2>
+    <p class="panel-intro"><b th:text="${@tamanhos.formatar(total.bytes)}">0 B</b> em <span th:text="${total.arquivos}">0</span> arquivo(s).</p>
+    <div class="duas-colunas consumo">
+      <div>
+        <h3 class="subtitulo">Por Professor</h3>
+        <p class="tabela-vazia" th:if="${#lists.isEmpty(porProfessor)}">Nenhum arquivo enviado.</p>
+        <div class="tabela-wrap" th:unless="${#lists.isEmpty(porProfessor)}">
+          <table class="tabela">
+            <thead><tr><th>Professor</th><th>Arquivos</th><th>Uso</th></tr></thead>
+            <tbody><tr th:each="p : ${porProfessor}">
+              <td><span th:text="${p.nome}">Nome</span><br><small class="dica" th:text="${p.email}">e-mail</small></td>
+              <td th:text="${p.arquivos}">3</td>
+              <td><span th:text="${@tamanhos.formatar(p.bytes)}">1 MB</span>
+                <progress class="barra" max="100" th:value="${@tamanhos.percentual(p.bytes, config.limiteProfessorBytes)}" aria-label="Uso em relação ao limite"></progress></td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 class="subtitulo">Por Turma</h3>
+        <p class="tabela-vazia" th:if="${#lists.isEmpty(porTurma)}">Nenhum arquivo enviado.</p>
+        <div class="tabela-wrap" th:unless="${#lists.isEmpty(porTurma)}">
+          <table class="tabela">
+            <thead><tr><th>Turma</th><th>Arquivos</th><th>Uso</th></tr></thead>
+            <tbody><tr th:each="t : ${porTurma}">
+              <td><span th:text="${t.turma}">Turma</span><br><small class="dica" th:text="${t.professor}">Professor</small></td>
+              <td th:text="${t.arquivos}">3</td>
+              <td><span th:text="${@tamanhos.formatar(t.bytes)}">1 MB</span>
+                <progress class="barra" max="100" th:value="${@tamanhos.percentual(t.bytes, config.limiteTurmaBytes)}" aria-label="Uso em relação ao limite"></progress></td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

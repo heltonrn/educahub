@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Redefinição de Senha', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px">Recebemos um pedido para redefinir a senha da sua conta no EducaHub.</p>
+  <p style="margin:0 0 20px"><a th:href="${link}" href="#" style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Criar Senha Nova</a></p>
+  <p style="margin:0 0 8px;color:#68736D;font-size:13px">O link vale até <span th:text="${validade}">14/12/2026 às 19:00</span> e pode ser usado uma única vez.</p>
+  <p style="margin:0;color:#68736D;font-size:13px">Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
+</div>
+</body>
+</html>

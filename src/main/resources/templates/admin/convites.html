@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Convites de Professores</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Administrador</div><h1>Convites de Professores</h1>
+      <p class="welcome">Convide professores para o EducaHub. Ninguém cria conta sem convite.</p></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Convidar Professor</h2>
+    <p class="panel-intro">O convite vale por 7 dias e pode ser usado uma única vez. Se o e-mail já tiver conta, o acesso de professor é liberado na hora.</p>
+    <form class="painel-form" method="post" th:action="@{/admin/convites}">
+      <div class="field">
+        <label for="nome">Nome</label>
+        <input class="input" id="nome" name="nome" type="text" maxlength="150" th:value="${nome}" required>
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input class="input" id="email" name="email" type="email" maxlength="320" th:value="${email}" required>
+      </div>
+      <button class="btn" type="submit">Enviar Convite</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Convites</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(convites)}">Nenhum convite ainda.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(convites)}">
+      <table class="tabela">
+        <thead>
+          <tr><th>E-mail</th><th>Nome</th><th>Tipo</th><th>Situação</th><th>Validade</th><th><span class="sr-only">Ações</span></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${convites}" th:with="situacao=${c.situacao(agora)}">
+            <td th:text="${c.email}">ana@exemplo.com</td>
+            <td th:text="${c.nomeSugerido} ?: '—'">Ana</td>
+            <td th:text="${c.tipo.descricao}">professor</td>
+            <td><span class="situacao" th:classappend="'situacao-' + ${situacao}" th:text="${situacao.rotulo}">Pendente</span></td>
+            <td th:text="${#temporals.format(c.expiraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">21/12/2026 18:00</td>
+            <td>
+              <div class="acoes" th:if="${c.emAberto()}">
+                <form method="post" th:action="@{/admin/convites/{id}/reenviar(id=${c.id})}">
+                  <button class="btn btn-sm btn-secundario" type="submit">Reenviar</button>
+                </form>
+                <form method="post" th:action="@{/admin/convites/{id}/revogar(id=${c.id})}">
+                  <button class="btn btn-sm btn-perigo" type="submit">Revogar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

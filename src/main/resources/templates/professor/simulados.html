@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulados</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Professor</div><h1>Simulados</h1>
+      <p class="welcome">Simulados de todas as suas turmas. Cada simulado pertence a uma turma e usa questões do seu banco.</p></div>
+    <form class="form-inline" method="get" th:action="@{/professor/simulados/novo}" th:unless="${#lists.isEmpty(turmasAtivas)}">
+      <label class="sr-only" for="novo-turma">Turma do novo simulado</label>
+      <select class="input" id="novo-turma" name="turma" required>
+        <option th:each="t : ${turmasAtivas}" th:value="${t.id}" th:text="${t.nome}">Turma</option>
+      </select>
+      <button class="btn" type="submit"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Novo Simulado</button>
+    </form>
+  </div>
+
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(simulados)}">Você ainda não criou simulados. Escolha a turma acima e clique em "Novo Simulado".</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(simulados)}">
+      <table class="tabela">
+        <thead><tr><th>Simulado</th><th>Turma</th><th>Situação</th><th>Questões</th><th>Tentativas</th><th>Encerra em</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${simulados}" th:with="t=${turmas[s.turmaId]}">
+          <td><a class="link-forte" th:href="@{/professor/turmas/{id}/simulados/{s}(id=${s.turmaId},s=${s.id})}" th:text="${s.titulo}">Simulado 1</a></td>
+          <td><span class="marca-turma" th:classappend="${t.cor.classe}" aria-hidden="true"></span> <span th:text="${t.nome}">Turma</span></td>
+          <td><span class="situacao" th:classappend="${s.classeSituacao(agora)}" th:text="${s.situacao(agora)}">Rascunho</span></td>
+          <td th:text="${s.totalQuestoes}">10</td>
+          <td th:text="${tentativas[s.id]}">0</td>
+          <td th:text="${s.encerraEm != null} ? ${#temporals.format(s.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+          <td><div class="acoes">
+            <a class="btn btn-sm btn-secundario" th:href="@{/professor/turmas/{id}/simulados/{s}/resultados(id=${s.turmaId},s=${s.id})}"
+               th:if="${s.publicado or tentativas[s.id] > 0}">Resultados</a>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

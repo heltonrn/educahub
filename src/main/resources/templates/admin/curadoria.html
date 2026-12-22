@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Curadoria de Questões</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Administração</div><h1>Curadoria de Questões</h1>
+      <p class="welcome">Revise as questões dos professores. Promover cria uma cópia no banco geral, com a origem registrada; a questão do professor continua dele e as duas seguem independentes.</p></div>
+    <a class="btn btn-secundario" th:href="@{/admin/questoes}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>Banco Geral
+      <span class="tag tone-green" th:text="${resumo.noBancoGeral}">12</span></a>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('search')}"></svg></span>Filtrar</h2>
+    <form method="get" th:action="@{/admin/curadoria}" class="form-grade form-grade-4">
+      <div class="field">
+        <label for="f-situacao">Situação</label>
+        <select class="input" id="f-situacao" name="situacao">
+          <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}" th:selected="${s == filtro.situacao}">Não Revisada</option>
+          <option value="TODAS" th:selected="${filtro.situacao == null}">Todas</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-professor">Professor</label>
+        <select class="input" id="f-professor" name="professor">
+          <option value="">Todos</option>
+          <option th:each="p : ${professores}" th:value="${p.id}" th:text="${p.nome}" th:selected="${p.id == filtro.professorId}">Marina</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-categoria">Categoria</label>
+        <select class="input" id="f-categoria" name="categoria">
+          <option value="">Todas</option>
+          <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}" th:selected="${c.id == filtro.categoriaId}">Categoria</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-dificuldade">Dificuldade</label>
+        <select class="input" id="f-dificuldade" name="dificuldade">
+          <option value="">Todas</option>
+          <option th:each="d : ${dificuldades}" th:value="${d}" th:text="${d.rotulo}" th:selected="${d == filtro.dificuldade}">Fácil</option>
+        </select>
+      </div>
+      <div class="acoes-form">
+        <button class="btn btn-sm" type="submit">Filtrar</button>
+        <a class="btn btn-sm btn-secundario" th:href="@{/admin/curadoria}">Limpar</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>
+      <th:block th:text="${filtro.situacao == null} ? 'Questões dos Professores' : 'Questões: ' + ${filtro.situacao.rotulo}">Questões</th:block>
+      <small class="contagem" th:text="'(' + ${#lists.size(itens)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(itens)}">Nenhuma questão com esses filtros.</p>
+
+    <article class="questao-item" th:each="i : ${itens}" th:with="q=${i.questao}" th:id="'questao-' + ${q.id}">
+      <div class="questao-meta">
+        <span class="tag" th:classappend="${q.curadoria.classe}" th:text="${q.curadoria.rotulo}">Não Revisada</span>
+        <span class="tag tone-petrol" th:text="${caminhos[q.categoriaId]}">Banco de Dados › SQL</span>
+        <span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span>
+        <span class="dica" th:text="${i.professor}">Prof.ª Marina</span>
+      </div>
+      <th:block th:replace="~{fragments/questao :: corpo(${q})}"></th:block>
+      <div class="acoes-linha">
+        <form method="post" th:action="@{/admin/curadoria/{q}/promover(q=${q.id})}" th:unless="${q.curadoria.name() == 'PROMOVIDA'}">
+          <input type="hidden" name="voltar" th:value="${voltar}">
+          <button class="btn btn-sm" type="submit"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('badge-check')}"></svg></span>Promover ao Banco Geral</button>
+        </form>
+        <form method="post" th:action="@{/admin/curadoria/{q}/descartar(q=${q.id})}" th:if="${q.curadoria.name() == 'NAO_REVISADA'}">
+          <input type="hidden" name="voltar" th:value="${voltar}">
+          <button class="btn btn-sm btn-secundario" type="submit">Descartar</button>
+        </form>
+        <form method="post" th:action="@{/admin/curadoria/{q}/reabrir(q=${q.id})}" th:if="${q.curadoria.name() == 'DESCARTADA'}">
+          <input type="hidden" name="voltar" th:value="${voltar}">
+          <button class="btn btn-sm btn-secundario" type="submit">Voltar para Revisão</button>
+        </form>
+        <span class="dica" th:if="${q.curadoria.name() == 'PROMOVIDA'}">Já está no banco geral. Para tirá-la de lá, arquive a cópia no Banco Geral.</span>
+      </div>
+    </article>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulado</title></head>
+<body>
+<section class="content" th:with="sim=${s.simulado}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/aluno/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1 th:text="${sim.titulo}">Simulado</h1>
+      <p class="welcome"><span th:text="${sim.totalQuestoes} + ' questão(ões)'">10 questões</span>
+        · <span th:text="${sim.tentativasTexto}">1 tentativa</span>
+        <th:block th:if="${sim.encerraEm != null}"> · encerra em <b th:text="${#temporals.format(sim.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">20/12</b></th:block></p>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('circle-help')}"></svg></span>Como Funciona</h2>
+    <p class="panel-intro texto-preservado" th:if="${sim.instrucoes}" th:text="${sim.instrucoes}">Instruções</p>
+    <ul class="lista-simples">
+      <li>Não há cronômetro. Cada resposta é salva assim que você clica, e você pode sair e voltar depois.</li>
+      <li th:if="${sim.encerraEm != null}">Se o prazo terminar com a tentativa aberta, ela é finalizada com as respostas que estiverem salvas.</li>
+      <li>Ao finalizar, você vê sua nota, os acertos e erros e a justificativa de cada questão.</li>
+      <li th:if="${sim.maxTentativas == null or sim.maxTentativas > 1}">Vale a maior nota entre as suas tentativas.</li>
+    </ul>
+    <div class="acoes-form">
+      <a class="btn" th:if="${s.emAndamento != null}" th:href="@{/aluno/tentativas/{t}(t=${s.emAndamento.id})}">Continuar Tentativa</a>
+      <form method="post" th:if="${s.emAndamento == null and s.podeIniciar}" th:action="@{/aluno/turmas/{id}/simulados/{s}/iniciar(id=${turma.id},s=${sim.id})}">
+        <button class="btn" type="submit" th:text="${s.finalizadas > 0} ? 'Fazer Nova Tentativa' : 'Começar Simulado'">Começar Simulado</button>
+      </form>
+      <p class="dica" th:if="${s.impedimento != null and s.emAndamento == null}" th:text="${s.impedimento}">Prazo encerrado.</p>
+    </div>
+  </section>
+
+  <section class="panel" th:unless="${#lists.isEmpty(s.tentativas)}">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Suas Tentativas</h2>
+    <p class="panel-intro" th:if="${s.melhorNota != null}">Maior nota: <b th:text="${#numbers.formatDecimal(s.melhorNota, 1, 1, 'COMMA')}">8,0</b></p>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th>Tentativa</th><th>Situação</th><th>Acertos</th><th>Nota</th><th>Data</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${s.tentativas}">
+          <td th:text="${t.numero} + 'ª'">1ª</td>
+          <td><span class="situacao" th:classappend="${t.finalizada} ? 'situacao-ACEITO' : 'situacao-PENDENTE'" th:text="${t.finalizada} ? 'Finalizada' : 'Em Andamento'">Finalizada</span></td>
+          <td th:text="${t.finalizada} ? ${t.acertos} + ' de ' + ${t.total} : '—'">8 de 10</td>
+          <td><b th:text="${t.finalizada} ? ${#numbers.formatDecimal(t.nota, 1, 1, 'COMMA')} : '—'">8,0</b></td>
+          <td th:text="${#temporals.format((t.finalizada ? t.finalizadaEm : t.iniciadaEm).atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12</td>
+          <td><div class="acoes"><a class="btn btn-sm btn-secundario" th:href="@{/aluno/tentativas/{t}(t=${t.id})}" th:text="${t.finalizada} ? 'Ver Correção' : 'Continuar'">Ver Correção</a></div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+</body>
+</html>

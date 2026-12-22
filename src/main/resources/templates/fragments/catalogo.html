@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Catálogo de tecnologias em caixas de marcar, por grupo. Funciona sem JS; com JS, o campo filtra a lista.
+  catalogo: List<TecnologiaService.Grupo>; nome: nome do parâmetro; marcados: ids já marcados.
+-->
+<div th:fragment="catalogo(catalogo, nome, marcados, titulo)" class="catalogo-tec" data-catalogo>
+  <div class="cab">
+    <b th:text="${titulo}">Catálogo de Tecnologias</b>
+    <label class="sr-only" th:for="'filtro-' + ${nome}">Filtrar o Catálogo</label>
+    <input class="input" type="search" th:id="'filtro-' + ${nome}" placeholder="Filtrar o catálogo..." data-filtro-catalogo hidden>
+  </div>
+  <div class="grupo-tec" th:each="g : ${catalogo}">
+    <span th:text="${g.grupo.rotulo}">Linguagens</span>
+    <div>
+      <label class="opcao-tec" th:each="t : ${g.itens}" th:attr="data-nome=${#strings.toLowerCase(t.nome)}">
+        <input type="checkbox" th:name="${nome}" th:value="${t.id}" th:checked="${marcados.contains(t.id)}">
+        <span th:text="${t.nome}">Java</span>
+      </label>
+    </div>
+  </div>
+  <p class="tabela-vazia" th:if="${#lists.isEmpty(catalogo)}">O catálogo ainda está vazio.</p>
+</div>
+
+<!-- Sugestão de item novo para o ADMIN (formulário próprio, fora do formulário do catálogo). -->
+<details th:fragment="sugerir(voltar, grupos)" class="sugerir-tec">
+  <summary>Não Encontrou? Sugerir Tecnologia</summary>
+  <form class="form-grade form-grade-3" method="post" th:action="@{/meu-perfil/sugerir-tecnologia}">
+    <input type="hidden" name="voltar" th:value="${voltar}">
+    <div class="field"><label th:for="'sug-nome-' + ${voltar}">Nome</label>
+      <input class="input" th:id="'sug-nome-' + ${voltar}" name="nome" maxlength="60" required></div>
+    <div class="field"><label th:for="'sug-grupo-' + ${voltar}">Grupo</label>
+      <select class="input" th:id="'sug-grupo-' + ${voltar}" name="grupo">
+        <option th:each="g : ${grupos}" th:value="${g}" th:text="${g.rotulo}">Linguagens</option>
+      </select></div>
+    <div class="field campo-acao"><span class="dica">O administrador avalia e inclui no catálogo.</span>
+      <button class="btn btn-secundario" type="submit">Enviar Sugestão</button></div>
+  </form>
+</details>
+</body>
+</html>

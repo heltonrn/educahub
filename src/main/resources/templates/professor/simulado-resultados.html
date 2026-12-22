@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Resultados do Simulado</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}/simulados/{s}(id=${turma.id},s=${simulado.id})}" th:text="${turma.nome} + ' · ' + ${simulado.titulo}">Simulado</a></div>
+      <h1>Resultados</h1>
+      <p class="welcome">Vale a maior nota de cada aluno. Notas de 0 a 10.</p></div>
+  </div>
+
+  <div class="metricas-resumo">
+    <div class="panel resumo-item"><small>Alunos</small><b th:text="${resumo.alunos}">30</b></div>
+    <div class="panel resumo-item"><small>Fizeram</small><b th:text="${resumo.fizeram}">20</b></div>
+    <div class="panel resumo-item"><small>Média das Notas</small><b th:text="${resumo.media != null} ? ${#numbers.formatDecimal(resumo.media, 1, 1, 'COMMA')} : '—'">7,5</b></div>
+  </div>
+
+  <section class="panel quadro" data-quadro="resultados-alunos" th:attr="data-quadro-chave=${layout?.usuarioId}">
+    <div class="panel-head quadro-cabeca">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Notas por Aluno</h2>
+      <button th:replace="~{fragments/quadro :: recolher('corpo-alunos')}"></button>
+    </div>
+    <div class="quadro-corpo" id="corpo-alunos" data-quadro-corpo>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(alunos)}">A turma não tem alunos.</p>
+      <div class="tabela-wrap" th:unless="${#lists.isEmpty(alunos)}">
+        <table class="tabela">
+          <thead><tr><th>Aluno</th><th>E-mail</th><th>Tentativas</th><th>Maior Nota</th><th>Última Nota</th><th>Última em</th></tr></thead>
+          <tbody>
+          <tr th:each="a : ${alunos}">
+            <td th:text="${a.nome}">Ana</td>
+            <td th:text="${a.email}">ana@exemplo.com</td>
+            <td><span th:text="${a.finalizadas}">1</span>
+              <span class="situacao situacao-PENDENTE" th:if="${a.emAndamento}">Em Andamento</span></td>
+            <td><b th:text="${a.melhor != null} ? ${#numbers.formatDecimal(a.melhor, 1, 1, 'COMMA')} : '—'">8,0</b></td>
+            <td th:text="${a.ultima != null} ? ${#numbers.formatDecimal(a.ultima, 1, 1, 'COMMA')} : '—'">8,0</td>
+            <td th:text="${a.ultimaEm != null} ? ${#temporals.format(a.ultimaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')} : 'Não Fez'">—</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel quadro" data-quadro="resultados-questoes" th:attr="data-quadro-chave=${layout?.usuarioId}">
+    <div class="panel-head quadro-cabeca">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chart-column')}"></svg></span>Acerto por Questão</h2>
+      <button th:replace="~{fragments/quadro :: recolher('corpo-questoes')}"></button>
+    </div>
+    <div class="quadro-corpo" id="corpo-questoes" data-quadro-corpo>
+      <p class="panel-intro">Das tentativas finalizadas, da questão com menos acerto para a com mais.</p>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(questoes)}">Ainda não há tentativas finalizadas.</p>
+      <div class="tabela-wrap" th:unless="${#lists.isEmpty(questoes)}">
+        <table class="tabela">
+          <thead><tr><th>Questão</th><th>Categoria</th><th>Dificuldade</th><th>Respostas</th><th>Acerto</th></tr></thead>
+          <tbody>
+          <tr th:each="q : ${questoes}">
+            <td th:text="${q.resumo}">Enunciado…</td>
+            <td th:text="${q.categoria}">Categoria</td>
+            <td><span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span></td>
+            <td th:text="${q.respostas}">20</td>
+            <td><b th:text="${q.percentual} + '%'">75%</b>
+              <progress class="barra" max="100" th:value="${q.percentual}" th:attr="aria-label='Acerto de ' + ${q.percentual} + '%'"></progress></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

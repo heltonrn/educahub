@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulados</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Aluno</div><h1>Simulados</h1>
+      <p class="welcome">Simulados publicados nas suas turmas. Vale a sua maior nota.</p></div>
+  </div>
+
+  <p class="tabela-vazia panel" th:if="${porTurma.isEmpty()}">Nenhum simulado publicado nas suas turmas por enquanto.</p>
+
+  <section class="panel" th:each="par : ${porTurma}" th:with="turma=${par.key}">
+    <h2 class="panel-title"><span class="marca-turma" th:classappend="${turma.cor.classe}" aria-hidden="true"></span><span th:text="${turma.nome}">Turma</span></h2>
+    <a th:replace="~{aluno/simulados :: linha(${par.value}, ${turma.id})}"></a>
+  </section>
+
+  <section class="panel" id="resultados">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Meus Resultados</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(resultados)}">Você ainda não finalizou nenhum simulado.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(resultados)}">
+      <table class="tabela">
+        <thead><tr><th>Simulado</th><th>Turma</th><th>Tentativa</th><th>Acertos</th><th>Nota</th><th>Finalizada em</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${resultados}" th:with="t=${r.tentativa}">
+          <td th:text="${r.simulado.titulo}">Simulado 1</td>
+          <td th:text="${r.turma.nome}">Turma</td>
+          <td th:text="${t.numero} + 'ª'">1ª</td>
+          <td th:text="${t.acertos} + ' de ' + ${t.total}">8 de 10</td>
+          <td><b th:text="${#numbers.formatDecimal(t.nota, 1, 1, 'COMMA')}">8,0</b></td>
+          <td th:text="${#temporals.format(t.finalizadaEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">14/12/2026</td>
+          <td><div class="acoes"><a class="btn btn-sm btn-secundario" th:href="@{/aluno/tentativas/{t}(t=${t.id})}">Ver Correção</a></div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+
+<!-- Linhas da lista de simulados de uma turma (usado aqui e na página da turma). -->
+<th:block th:fragment="linha(lista, turmaId)">
+  <a class="row-item" th:each="s : ${lista}" th:with="sim=${s.simulado}"
+     th:href="@{/aluno/turmas/{id}/simulados/{s}(id=${turmaId},s=${sim.id})}">
+    <div class="row-symbol tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></div>
+    <div class="row-info">
+      <b th:text="${sim.titulo}">Simulado 1</b>
+      <small><span th:text="${sim.totalQuestoes} + ' questão(ões)'">10 questões</span>
+        · <span th:text="${sim.tentativasTexto}">1 tentativa</span>
+        <th:block th:if="${sim.encerraEm != null}"> · até <span th:text="${#temporals.format(sim.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">20/12</span></th:block>
+        <th:block th:if="${s.melhorNota != null}"> · maior nota <b th:text="${#numbers.formatDecimal(s.melhorNota, 1, 1, 'COMMA')}">8,0</b></th:block></small>
+    </div>
+    <span class="situacao situacao-PENDENTE" th:if="${s.emAndamento != null}">Em Andamento</span>
+    <span class="situacao situacao-ACEITO" th:if="${s.emAndamento == null and s.podeIniciar}" th:text="${s.finalizadas > 0} ? 'Refazer' : 'Disponível'">Disponível</span>
+    <span class="situacao situacao-VENCIDO" th:if="${s.emAndamento == null and !s.podeIniciar}" th:text="${s.finalizadas > 0} ? 'Concluído' : 'Encerrado'">Encerrado</span>
+    <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+  </a>
+</th:block>
+</body>
+</html>

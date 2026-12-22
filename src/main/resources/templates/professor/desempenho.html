@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Desempenho da Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1>Desempenho da Turma</h1>
+      <p class="welcome">Maior nota de cada aluno em cada simulado publicado (0 a 10), média dessas notas e participação no fórum.</p></div>
+    <div class="acoes-form">
+      <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}/desempenho.csv(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('download')}"></svg></span>Baixar Planilha (CSV)</a>
+    </div>
+  </div>
+
+  <div class="metricas-resumo">
+    <div class="panel resumo-item"><small>Alunos</small><b th:text="${relatorio.alunosAtivos}">30</b></div>
+    <div class="panel resumo-item"><small>Simulados Publicados</small><b th:text="${#lists.size(relatorio.simulados)}">3</b></div>
+    <div class="panel resumo-item"><small>Média da Turma</small><b th:text="${relatorio.mediaTurma != null} ? ${#numbers.formatDecimal(relatorio.mediaTurma, 1, 1, 'COMMA')} : '—'">7,5</b></div>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chart-column')}"></svg></span>Por Aluno</h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(relatorio.alunos)}">A turma ainda não tem alunos.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(relatorio.alunos)}">
+      <table class="tabela tabela-desempenho">
+        <thead>
+          <tr>
+            <th scope="col">Aluno</th>
+            <th scope="col" class="num" th:each="c : ${relatorio.simulados}" th:text="${c.titulo}" th:title="${c.titulo}">Simulado 1</th>
+            <th scope="col" class="num">Feitos</th>
+            <th scope="col" class="num">Média</th>
+            <th scope="col" class="num">Fórum</th>
+            <th scope="col">Último Acesso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="l : ${relatorio.alunos}" th:classappend="${!l.ativo()} ? 'linha-inativa'">
+            <th scope="row"><b th:text="${l.nome}">Ana</b>
+              <span class="tag tag-mini tone-plum" th:unless="${l.ativo()}" th:text="${l.rotuloSituacao}">Desligada</span></th>
+            <td class="num" th:each="c : ${relatorio.simulados}"
+                th:text="${l.notas[c.simuladoId] != null} ? ${#numbers.formatDecimal(l.notas[c.simuladoId], 1, 1, 'COMMA')} : '—'">8,0</td>
+            <td class="num" th:text="|${l.feitos}/${#lists.size(relatorio.simulados)}|">2/3</td>
+            <td class="num"><b th:text="${l.media != null} ? ${#numbers.formatDecimal(l.media, 1, 1, 'COMMA')} : '—'">7,5</b></td>
+            <td class="num" th:text="${l.participacoes}">4</td>
+            <td th:text="${l.ultimoAcesso != null} ? ${#temporals.format(l.ultimoAcesso.atZone(fuso), 'dd/MM/yyyy')} : 'Nunca'">01/12/2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="panel-intro">"—" indica que o aluno não finalizou aquele simulado. A média considera só os simulados feitos.
+      Alunos desligados aparecem no fim e ficam fora da média da turma.</p>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

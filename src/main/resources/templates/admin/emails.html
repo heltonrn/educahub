@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Registro de E-mails</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Administrador</div><h1>Registro de E-mails</h1>
+      <p class="welcome">Cada e-mail que a plataforma tentou enviar: destinatário, assunto, data e resultado. O conteúdo não é guardado.</p></div>
+  </div>
+
+  <div class="alert alert-error show" role="status" th:if="${falhas > 0 and situacao == null}">
+    <span aria-hidden="true">!</span>
+    <span><th:block th:text="${falhas}">2</th:block> envio(s) com falha. <a th:href="@{/admin/emails(situacao='FALHA')}">Ver só as falhas</a>.</span>
+  </div>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('search')}"></svg></span>Filtrar E-mails</h2>
+    <form method="get" th:action="@{/admin/emails}" class="form-grade form-grade-3">
+      <div class="field">
+        <label for="f-busca">Destinatário ou Assunto</label>
+        <input class="input" id="f-busca" name="busca" type="search" maxlength="100" th:value="${busca}">
+      </div>
+      <div class="field">
+        <label for="f-situacao">Resultado</label>
+        <select class="input" id="f-situacao" name="situacao">
+          <option value="">Todos</option>
+          <option value="ENVIADO" th:selected="${situacao?.name() == 'ENVIADO'}">Enviado</option>
+          <option value="DESABILITADO" th:selected="${situacao?.name() == 'DESABILITADO'}">Envio Desligado</option>
+          <option value="FALHA" th:selected="${situacao?.name() == 'FALHA'}">Falha</option>
+        </select>
+      </div>
+      <div class="field filtro-botao"><button class="btn" type="submit">Filtrar</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('mail')}"></svg></span>Envios</h2>
+    <p class="tabela-vazia" th:if="${pagina.empty}">Nenhum e-mail com esses filtros.</p>
+    <div class="tabela-wrap" th:unless="${pagina.empty}">
+      <table class="tabela">
+        <thead><tr><th>Data</th><th>Destinatário</th><th>Assunto</th><th>Resultado</th><th>Erro</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${pagina.content}">
+            <td th:text="${#temporals.format(r.criadoEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">01/12/2026</td>
+            <td th:text="${r.destinatario}">ana@exemplo.com</td>
+            <td th:text="${r.assunto}">Assunto</td>
+            <td>
+              <span class="tag tone-green" th:if="${r.situacao.name() == 'ENVIADO'}">Enviado</span>
+              <span class="tag tone-petrol" th:if="${r.situacao.name() == 'DESABILITADO'}">Envio Desligado</span>
+              <span class="tag tone-error" th:if="${r.situacao.name() == 'FALHA'}">Falha</span>
+            </td>
+            <td class="texto-erro" th:text="${r.erro} ?: '—'">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <nav th:replace="~{fragments/paginacao :: paginacao(${pagina}, '/admin/emails?busca=' + ${#uris.escapeQueryParam(busca ?: '')} + '&situacao=' + ${situacao ?: ''})}"></nav>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

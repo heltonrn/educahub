@@ -1,10 +1,10 @@
-# Copie para application-local.properties (na raiz do projeto, fora do Git)
+educahu# Copie para application-local.properties (na raiz do projeto, fora do Git)
 # e ajuste os valores da sua máquina. Este arquivo sobrescreve o application.properties.
 
 # Banco local
 #spring.datasource.password=educahub
 
-# Primeiro ADMIN (usado a partir da Fase 1)
+# Primeiro ADMIN: recebe o convite na subida enquanto não existe nenhum ADMIN
 #educahub.admin.email=seu-email@exemplo.com
 
 # Para testar envio real por SMTP no dev:

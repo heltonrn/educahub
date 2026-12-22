@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulado</title></head>
+<body>
+<section class="content" th:with="manual=${simulado.modo.name() == 'MANUAL'}, base=@{/professor/turmas/{id}/simulados/{s}(id=${turma.id},s=${simulado.id})}">
+  <div class="heading">
+    <div>
+      <div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}/simulados(id=${turma.id})}" th:text="${turma.nome} + ' · Simulados'">Turma</a></div>
+      <h1><span th:text="${simulado.titulo}">Simulado</span>
+        <span class="situacao" th:classappend="${simulado.classeSituacao(agora)}" th:text="${simulado.situacao(agora)}">Rascunho</span></h1>
+      <p class="welcome">
+        <span th:text="${simulado.modo.rotulo}">Questões Escolhidas</span>
+        · <span th:text="${simulado.totalQuestoes} + ' questão(ões) por tentativa'">10 questões</span>
+        · <span th:text="${simulado.tentativasTexto}">1 tentativa</span>
+        <th:block th:if="${simulado.encerraEm != null}"> · encerra em <b th:text="${#temporals.format(simulado.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">20/12</b></th:block>
+        <th:block th:if="${simulado.embaralharQuestoes or simulado.embaralharAlternativas}"> · <span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('shuffle')}"></svg></span> embaralha
+          <th:block th:text="${simulado.embaralharQuestoes and simulado.embaralharAlternativas} ? 'questões e alternativas' : (${simulado.embaralharQuestoes} ? 'questões' : 'alternativas')"></th:block></th:block>
+      </p>
+      <p class="panel-intro" th:if="${simulado.instrucoes}" th:text="${simulado.instrucoes}">Instruções</p>
+    </div>
+    <div class="acoes-form">
+      <a class="btn btn-secundario" th:if="${simulado.publicado or temTentativas}" th:href="${base} + '/resultados'"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chart-column')}"></svg></span>Resultados</a>
+      <a class="btn btn-secundario" th:if="${turma.ativa}" th:href="${base} + '/editar'"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('settings')}"></svg></span>Configurar</a>
+    </div>
+  </div>
+
+  <div class="aviso-encerrada panel" th:unless="${turma.ativa}">Turma encerrada: o simulado não pode mais ser alterado.</div>
+
+  <!-- Publicação -->
+  <section class="panel publicacao" th:if="${turma.ativa}">
+    <div class="publicacao-linha">
+      <div>
+        <h2 class="panel-title" th:text="${simulado.publicado} ? 'Publicado' : 'Rascunho'">Rascunho</h2>
+        <p class="panel-intro" th:if="${simulado.publicado}">Os alunos da turma já veem e podem fazer este simulado.</p>
+        <p class="panel-intro" th:unless="${simulado.publicado}">Os alunos ainda não veem este simulado.</p>
+      </div>
+      <div class="acoes-linha">
+        <form method="post" th:action="${base} + '/publicar'">
+          <input type="hidden" name="publicar" th:value="${!simulado.publicado}">
+          <button class="btn" th:classappend="${simulado.publicado} ? 'btn-secundario'" type="submit"
+                  th:disabled="${!simulado.publicado and !#lists.isEmpty(pendencias)}"
+                  th:text="${simulado.publicado} ? 'Voltar a Rascunho' : 'Publicar Simulado'">Publicar Simulado</button>
+        </form>
+        <form method="post" th:action="${base} + '/excluir'" th:unless="${temTentativas}">
+          <button class="btn btn-perigo" type="submit"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('trash-2')}"></svg></span>Excluir</button>
+        </form>
+      </div>
+    </div>
+    <div class="alerta alerta-aviso pendencias" th:unless="${#lists.isEmpty(pendencias)}">
+      <b>Antes de publicar:</b>
+      <ul><li th:each="p : ${pendencias}" th:text="${p}">Escolha pelo menos uma questão.</li></ul>
+    </div>
+    <p class="dica" th:if="${temTentativas}">Já há tentativas: as questões ficaram fixas. Título, instruções, tentativas e prazo ainda podem mudar.</p>
+  </section>
+
+  <!-- ===== Modo manual ===== -->
+  <th:block th:if="${manual}">
+    <section class="panel" id="escolhidas">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('list-checks')}"></svg></span>Questões do Simulado
+        <small class="contagem" th:text="'(' + ${#lists.size(escolhidas)} + ')'">(0)</small></h2>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(escolhidas)}">Nenhuma questão escolhida. Marque questões do seu banco ou do banco geral logo abaixo.</p>
+      <article class="questao-item" th:each="q, st : ${escolhidas}">
+        <div class="questao-meta">
+          <span class="topico-numero" th:text="${st.count}">1</span>
+          <span class="tag tone-petrol" th:text="${caminhos[q.categoriaId]}">Categoria</span>
+          <span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span>
+          <span class="situacao situacao-m-RECUSADA" th:if="${q.arquivada}">Arquivada</span>
+        </div>
+        <div class="questao-enunciado texto-rico" th:utext="${q.enunciadoHtml}">Enunciado</div>
+        <div class="acoes-linha" th:if="${editavel}">
+          <form method="post" th:action="${base} + '/questoes/' + ${q.id} + '/remover'">
+            <button class="btn btn-sm btn-perigo" type="submit">Retirar</button>
+          </form>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="banco" th:if="${editavel}">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>Adicionar do Banco de Questões</h2>
+      <form method="get" th:action="${base}" class="form-grade form-grade-4 filtro-banco">
+        <div class="field">
+          <label for="b-origem">Banco</label>
+          <select class="input" id="b-origem" name="origem">
+            <option value="meu" th:selected="${origem == 'meu'}">Meu Banco</option>
+            <option value="geral" th:selected="${origem == 'geral'}">Banco Geral</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-categoria">Categoria</label>
+          <select class="input" id="b-categoria" name="categoria">
+            <option value="">Todas</option>
+            <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}" th:selected="${c.id == filtro.categoriaId}">Categoria</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-dificuldade">Dificuldade</label>
+          <select class="input" id="b-dificuldade" name="dificuldade">
+            <option value="">Todas</option>
+            <option th:each="d : ${dificuldades}" th:value="${d}" th:text="${d.rotulo}" th:selected="${d == filtro.dificuldade}">Fácil</option>
+          </select>
+        </div>
+        <div class="field filtro-botao"><button class="btn btn-sm btn-secundario" type="submit">Filtrar</button></div>
+      </form>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(banco)}">Nenhuma questão disponível com esses filtros.
+        <a class="more" th:href="@{/professor/questoes/nova}">Criar Questão</a></p>
+      <form method="post" th:action="${base} + '/questoes'" th:unless="${#lists.isEmpty(banco)}">
+        <label class="questao-escolha" th:each="q : ${banco}">
+          <input type="checkbox" name="questao" th:value="${q.id}">
+          <span class="questao-escolha-corpo">
+            <span class="questao-meta">
+              <span class="tag tone-petrol" th:text="${caminhos[q.categoriaId]}">Categoria</span>
+              <span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span>
+              <span class="tag tone-green" th:if="${q.geral}">Banco Geral</span>
+            </span>
+            <span class="questao-enunciado texto-rico" th:utext="${q.enunciadoHtml}">Enunciado</span>
+          </span>
+        </label>
+        <div class="acoes-form"><button class="btn" type="submit">Adicionar Selecionadas</button>
+          <a class="btn btn-secundario" th:href="@{/professor/questoes/nova}">Criar Questão</a></div>
+      </form>
+    </section>
+  </th:block>
+
+  <!-- ===== Modo regra ===== -->
+  <th:block th:unless="${manual}">
+    <section class="panel" id="regra">
+      <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('shuffle')}"></svg></span>Regra de Sorteio</h2>
+      <p class="panel-intro">A cada tentativa, o sistema sorteia as questões <th:block th:text="${simulado.usarBancoGeral} ? 'do seu banco e do banco geral' : 'do seu banco'">do seu banco</th:block> seguindo os itens abaixo. Subcategorias entram junto com a categoria escolhida.</p>
+      <p class="tabela-vazia" th:if="${#lists.isEmpty(itens)}">Nenhum item ainda. Adicione o primeiro abaixo.</p>
+      <div class="tabela-wrap" th:unless="${#lists.isEmpty(itens)}">
+        <table class="tabela">
+          <thead><tr><th>Categoria</th><th>Dificuldade</th><th>Quantidade</th><th>Disponíveis</th><th><span class="sr-only">Ações</span></th></tr></thead>
+          <tbody>
+          <tr th:each="i : ${itens}">
+            <td th:text="${i.categoria}">Banco de Dados</td>
+            <td th:text="${i.item.dificuldade != null} ? ${i.item.dificuldade.rotulo} : 'Qualquer'">Qualquer</td>
+            <td th:text="${i.item.quantidade}">5</td>
+            <td><span th:text="${i.disponiveis}" th:classappend="${i.falta} ? 'erro-texto'">8</span>
+              <span class="erro-texto" th:if="${i.falta}">(faltam questões)</span></td>
+            <td><div class="acoes" th:if="${editavel}">
+              <form method="post" th:action="${base} + '/regras/' + ${i.indice} + '/remover'">
+                <button class="btn btn-sm btn-perigo" type="submit">Retirar</button></form>
+            </div></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <form method="post" th:action="${base} + '/regras'" class="form-grade form-grade-3 form-regra" th:if="${editavel}">
+        <div class="field">
+          <label for="r-categoria">Categoria</label>
+          <select class="input" id="r-categoria" name="categoriaId" required>
+            <option value="">Escolha…</option>
+            <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}">Categoria</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-dificuldade">Dificuldade</label>
+          <select class="input" id="r-dificuldade" name="dificuldade">
+            <option value="">Qualquer</option>
+            <option th:each="d : ${dificuldades}" th:value="${d}" th:text="${d.rotulo}">Fácil</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-quantidade">Quantidade</label>
+          <input class="input" id="r-quantidade" name="quantidade" type="number" min="1" max="100" value="5" required>
+        </div>
+        <div class="acoes-form"><button class="btn btn-sm" type="submit">Adicionar Item</button></div>
+      </form>
+    </section>
+  </th:block>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

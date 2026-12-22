@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Fórum</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Fórum e Comunicados</div><h1>Fórum das Turmas</h1>
+      <p class="welcome">Cada turma tem a sua linha do tempo, com discussões e comunicados. Escolha a turma.</p></div>
+  </div>
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(turmas)}">Você ainda não participa de nenhuma turma.</p>
+    <a class="row-item" th:each="t : ${turmas}" th:href="@{/turmas/{id}/forum(id=${t.id})}">
+      <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+      <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></div>
+      <div class="row-info"><b th:text="${t.nome}">Turma</b><small th:text="${t.disciplina}">Disciplina</small></div>
+      <span class="situacao situacao-VENCIDO" th:unless="${t.ativa}">Só Leitura</span>
+      <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+    </a>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

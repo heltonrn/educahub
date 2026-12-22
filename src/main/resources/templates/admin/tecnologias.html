@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Catálogo de Tecnologias</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Administração</div><h1>Catálogo de Tecnologias</h1>
+      <p class="welcome">Lista usada no perfil, em "Tecnologias que Conheço" e "Quero Aprender". Os usuários só escolhem itens daqui; o que faltar, eles sugerem.</p></div>
+  </div>
+
+  <section class="panel" id="sugestoes">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('sparkles')}"></svg></span>Sugestões dos Usuários <small class="contagem" th:text="'(' + ${#lists.size(sugestoes)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(sugestoes)}">Nenhuma sugestão aguardando.</p>
+    <div class="tabela-wrap" th:unless="${#lists.isEmpty(sugestoes)}">
+      <table class="tabela">
+        <thead><tr><th>Sugestão</th><th>Corrigir Nome e Grupo</th><th><span class="sr-only">Decisão</span></th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${sugestoes}" th:with="t=${i.tecnologia}">
+          <td><b th:text="${t.nome}">Nome</b><br><small class="dica" th:text="${t.grupo.rotulo}">Grupo</small></td>
+          <td>
+            <form method="post" class="form-linha" th:action="@{/admin/tecnologias/{id}(id=${t.id})}">
+              <label class="sr-only" th:for="'s-nome-' + ${t.id}">Nome</label>
+              <input class="input input-sm" th:id="'s-nome-' + ${t.id}" name="nome" maxlength="60" th:value="${t.nome}" required>
+              <label class="sr-only" th:for="'s-grupo-' + ${t.id}">Grupo</label>
+              <select class="input input-sm" th:id="'s-grupo-' + ${t.id}" name="grupo">
+                <option th:each="g : ${grupos}" th:value="${g}" th:text="${g.rotulo}" th:selected="${t.grupo == g}">Grupo</option>
+              </select>
+              <button class="btn btn-secundario btn-sm" type="submit">Corrigir</button>
+            </form>
+          </td>
+          <td><div class="acoes">
+            <form method="post" th:action="@{/admin/tecnologias/{id}/aprovar(id=${t.id})}"><button class="btn btn-sm" type="submit">Aprovar</button></form>
+            <form method="post" th:action="@{/admin/tecnologias/{id}/excluir(id=${t.id})}"><button class="btn btn-perigo btn-sm" type="submit">Recusar</button></form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Tecnologia</h2>
+    <form method="post" th:action="@{/admin/tecnologias}" class="form-grade form-grade-3">
+      <div class="field"><label for="nova-nome">Nome</label><input class="input" id="nova-nome" name="nome" maxlength="60" required></div>
+      <div class="field"><label for="nova-grupo">Grupo</label>
+        <select class="input" id="nova-grupo" name="grupo">
+          <option th:each="g : ${grupos}" th:value="${g}" th:text="${g.rotulo}">Grupo</option>
+        </select></div>
+      <div class="field campo-acao"><button class="btn" type="submit">Incluir no Catálogo</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('code')}"></svg></span>Itens do Catálogo <small class="contagem" th:text="'(' + ${#lists.size(itens)} + ')'">(0)</small></h2>
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead><tr><th>Nome e Grupo</th><th>Situação</th><th>Em Perfis</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${itens}" th:with="t=${i.tecnologia}">
+          <td>
+            <form method="post" class="form-linha" th:action="@{/admin/tecnologias/{id}(id=${t.id})}">
+              <label class="sr-only" th:for="'nome-' + ${t.id}" th:text="'Nome de ' + ${t.nome}">Nome</label>
+              <input class="input input-sm" th:id="'nome-' + ${t.id}" name="nome" maxlength="60" th:value="${t.nome}" required>
+              <label class="sr-only" th:for="'grupo-' + ${t.id}">Grupo</label>
+              <select class="input input-sm" th:id="'grupo-' + ${t.id}" name="grupo">
+                <option th:each="g : ${grupos}" th:value="${g}" th:text="${g.rotulo}" th:selected="${t.grupo == g}">Grupo</option>
+              </select>
+              <button class="btn btn-secundario btn-sm" type="submit">Salvar</button>
+            </form>
+          </td>
+          <td><span class="situacao" th:classappend="${t.ativa} ? 'situacao-ACEITO' : 'situacao-VENCIDO'" th:text="${t.situacao.rotulo}">Ativa</span></td>
+          <td th:text="${i.usos}">0</td>
+          <td><div class="acoes">
+            <form th:if="${t.ativa}" method="post" th:action="@{/admin/tecnologias/{id}/desativar(id=${t.id})}"><button class="btn btn-secundario btn-sm" type="submit">Desativar</button></form>
+            <form th:unless="${t.ativa}" method="post" th:action="@{/admin/tecnologias/{id}/reativar(id=${t.id})}"><button class="btn btn-secundario btn-sm" type="submit">Reativar</button></form>
+            <form th:if="${i.usos == 0}" method="post" th:action="@{/admin/tecnologias/{id}/excluir(id=${t.id})}"><button class="btn btn-perigo btn-sm" type="submit">Excluir</button></form>
+          </div></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dica">Desativar tira o item do catálogo e dos cartões, mas não apaga o que já está nos perfis. Só dá para excluir o que ninguém usa.</p>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

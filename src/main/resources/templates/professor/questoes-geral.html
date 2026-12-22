@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Banco Geral de Questões</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/questoes}">Banco de Questões</a></div><h1>Banco Geral</h1>
+      <p class="welcome">Questões da plataforma, revisadas pela administração. Você pode usá-las nos seus simulados: na escolha manual, selecione "Banco Geral"; no sorteio por regra, marque "Sortear Também do Banco Geral".</p></div>
+  </div>
+
+  <section class="panel">
+    <form method="get" th:action="@{/professor/questoes/geral}" class="form-grade form-grade-3">
+      <div class="field">
+        <label for="f-categoria">Categoria</label>
+        <select class="input" id="f-categoria" name="categoria">
+          <option value="">Todas</option>
+          <option th:each="c : ${arvore}" th:value="${c.id}" th:text="${c.comRecuo()}" th:selected="${c.id == filtro.categoriaId}">Categoria</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-dificuldade">Dificuldade</label>
+        <select class="input" id="f-dificuldade" name="dificuldade">
+          <option value="">Todas</option>
+          <option th:each="d : ${dificuldades}" th:value="${d}" th:text="${d.rotulo}" th:selected="${d == filtro.dificuldade}">Fácil</option>
+        </select>
+      </div>
+      <div class="field filtro-botao"><button class="btn btn-sm btn-secundario" type="submit">Filtrar</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('library')}"></svg></span>Questões
+      <small class="contagem" th:text="'(' + ${#lists.size(questoes)} + ')'">(0)</small></h2>
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(questoes)}">Nenhuma questão no banco geral com esses filtros.</p>
+    <article class="questao-item" th:each="q : ${questoes}" th:id="'questao-' + ${q.id}">
+      <div class="questao-meta">
+        <span class="tag tone-petrol" th:text="${caminhos[q.categoriaId]}">Banco de Dados › SQL</span>
+        <span class="tag" th:classappend="${q.dificuldade.classe}" th:text="${q.dificuldade.rotulo}">Médio</span>
+      </div>
+      <th:block th:replace="~{fragments/questao :: corpo(${q})}"></th:block>
+    </article>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

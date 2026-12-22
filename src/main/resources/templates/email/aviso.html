@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(${titulo}, ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px;white-space:pre-line" th:if="${texto}" th:text="${texto}">Texto do aviso.</p>
+  <p style="margin:0" th:if="${link}"><a th:href="${link}" href="#"
+     style="display:inline-block;background:#356B58;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:700">Abrir no EducaHub</a></p>
+</div>
+</body>
+</html>

@@ -80,7 +80,7 @@ public class EmailTesteDevController {
 
 		try {
 			ResultadoEnvioEmail resultado = emailService
-					.enviar(new MensagemEmail(destinatario, "Teste de envio — EducaHub", texto, html));
+					.enviar(new MensagemEmail(destinatario, "Teste de Envio — EducaHub", texto, html));
 			redirect.addFlashAttribute("resultado", resultado.name());
 		} catch (EmailEnvioException ex) {
 			redirect.addFlashAttribute("resultado", "FALHOU");

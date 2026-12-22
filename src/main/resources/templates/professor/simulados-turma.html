@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Simulados da Turma</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}(id=${turma.id})}" th:text="${turma.nome}">Turma</a></div>
+      <h1>Simulados</h1>
+      <p class="welcome">Simulados desta turma. O aluno só vê os publicados.</p></div>
+    <a class="btn" th:if="${turma.ativa}" th:href="@{/professor/turmas/{id}/simulados/novo(id=${turma.id})}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Novo Simulado</a>
+  </div>
+
+  <div class="aviso-encerrada panel" th:unless="${turma.ativa}">
+    Turma encerrada: os simulados não podem mais ser alterados. Os resultados continuam disponíveis.
+  </div>
+
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(simulados)}">Nenhum simulado nesta turma ainda.</p>
+    <a class="row-item" th:each="s : ${simulados}" th:href="@{/professor/turmas/{id}/simulados/{s}(id=${turma.id},s=${s.id})}">
+      <div class="row-symbol tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></div>
+      <div class="row-info">
+        <b th:text="${s.titulo}">Simulado 1</b>
+        <small><span th:text="${s.totalQuestoes} + ' questão(ões)'">10 questões</span>
+          · <span th:text="${s.modo.rotulo}">Questões Escolhidas</span>
+          · <span th:text="${s.tentativasTexto}">1 tentativa</span>
+          · <span th:text="${tentativas[s.id]} + ' finalizada(s)'">0 finalizadas</span>
+          <th:block th:if="${s.encerraEm != null}"> · até <span th:text="${#temporals.format(s.encerraEm.atZone(fuso), 'dd/MM/yyyy HH:mm')}">20/12</span></th:block></small>
+      </div>
+      <span class="situacao" th:classappend="${s.classeSituacao(agora)}" th:text="${s.situacao(agora)}">Rascunho</span>
+      <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+    </a>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

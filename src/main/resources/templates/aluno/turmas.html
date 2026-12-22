@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Minhas Turmas</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Aluno</div><h1>Minhas Turmas</h1>
+      <p class="welcome">Suas matrículas e solicitações, das mais recentes para as mais antigas.</p></div>
+  </div>
+
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(matriculas)}">
+      Você ainda não está em nenhuma turma. Para entrar, use o link que o professor compartilhou ou aceite um convite recebido por e-mail.
+    </p>
+    <th:block th:each="m : ${matriculas}" th:with="t=${turmas[m.turmaId]}, acesso=${m.situacao.name() == 'APROVADA' or m.situacao.name() == 'ENCERRADA'}">
+      <a class="row-item" th:if="${acesso}" th:href="@{/aluno/turmas/{id}(id=${t.id})}">
+        <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+        <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+        <div class="row-info">
+          <b th:text="${t.nome}">Banco de Dados</b>
+          <small><span th:text="${t.disciplina}">Disciplina</span><span th:if="${t.codigo}" th:text="' · ' + ${t.codigo}"></span></small>
+        </div>
+        <span class="tag tone-petrol" th:if="${t.complementar}">Complementar</span>
+        <span class="situacao" th:classappend="'situacao-m-' + ${m.situacao.name()}" th:text="${m.situacao.rotulo}">Aprovada</span>
+        <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+      </a>
+      <div class="row-item" th:unless="${acesso}">
+        <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+        <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+        <div class="row-info">
+          <b th:text="${t.nome}">Banco de Dados</b>
+          <small><span th:text="${t.disciplina}">Disciplina</span>
+            · pedido em <span th:text="${#temporals.format(m.solicitadaEm.atZone(fuso), 'dd/MM/yyyy')}">14/12/2026</span>
+            <span th:if="${m.motivoRecusa}" th:text="' · Motivo: ' + ${m.motivoRecusa}"></span></small>
+        </div>
+        <span class="situacao" th:classappend="'situacao-m-' + ${m.situacao.name()}" th:text="${m.situacao.rotulo}">Pendente</span>
+      </div>
+    </th:block>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout('Saída da Turma', ~{::div.corpo})}">
+<body>
+<div class="corpo">
+  <p style="margin:0 0 16px">Olá, <strong th:text="${nome}">nome</strong>.</p>
+  <p style="margin:0 0 16px"><strong th:text="${aluno}">Aluno</strong> saiu da turma <strong th:text="${turma}">turma</strong>.</p>
+  <p style="margin:0;padding:12px;background:#F3F4F0;border-radius:10px;font-size:14px" th:text="${justificativa}">Justificativa</p>
+</div>
+</body>
+</html>

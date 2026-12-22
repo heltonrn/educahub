@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Material</title></head>
+<body>
+<section class="content" th:with="edicao=${material != null}, t=${tipo.name()}">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}/conteudo(id=${turma.id})} + '#topico-' + ${topico.id}" th:text="${turma.nome} + ' · ' + ${topico.titulo}">Turma</a></div>
+      <h1 th:text="(${edicao} ? 'Editar ' : 'Novo ') + ${tipo.rotulo}">Novo Arquivo</h1>
+      <p class="welcome" th:switch="${t}">
+        <span th:case="'ARQUIVO'">Envie um documento ou imagem para a turma.</span>
+        <span th:case="'VIDEO'">Cole o link do vídeo. Vídeos do YouTube (inclusive não listados) aparecem dentro da página, sem cookies de rastreamento.</span>
+        <span th:case="'LINK'">Indique um site ou página útil para a turma.</span>
+        <span th:case="'TEXTO'">Escreva um texto curto com formatação simples.</span>
+      </p></div>
+  </div>
+
+  <section class="panel">
+    <form class="form-material form-grade" method="post" th:attr="enctype=${t == 'ARQUIVO'} ? 'multipart/form-data' : null"
+          th:action="${edicao} ? @{/professor/turmas/{id}/conteudo/materiais/{m}/editar(id=${turma.id},m=${material.id})}
+                               : @{/professor/turmas/{id}/conteudo/topicos/{tp}/materiais(id=${turma.id},tp=${topico.id})}">
+      <input type="hidden" name="tipo" th:value="${t}" th:unless="${edicao}">
+      <div class="field">
+        <label for="titulo">Título</label>
+        <input class="input" id="titulo" name="titulo" maxlength="200" th:value="${form.titulo}" required>
+      </div>
+      <div class="field">
+        <label for="descricao">Descrição <span class="dica">(opcional)</span></label>
+        <textarea class="input textarea" id="descricao" name="descricao" maxlength="500" rows="2" th:text="${form.descricao}"></textarea>
+      </div>
+
+      <div class="field campo-largo" th:if="${t == 'ARQUIVO'}">
+        <label for="arquivo" th:text="${edicao} ? 'Trocar o Arquivo (opcional)' : 'Arquivo'">Arquivo</label>
+        <p class="dica" th:if="${arquivoAtual != null}">Atual: <b th:text="${arquivoAtual.nomeOriginal}">slides.pdf</b>
+          (<span th:text="${@tamanhos.formatar(arquivoAtual.tamanho)}">1 MB</span>)</p>
+        <input class="input input-arquivo" id="arquivo" name="arquivo" type="file" th:required="${!edicao}"
+               th:attr="accept=${aceita},data-max-bytes=${uso.maxArquivo}">
+        <small class="dica">Até <span th:text="${@tamanhos.formatar(uso.maxArquivo)}">10 MB</span>.
+          Formatos: <span th:each="f, st : ${uso.formatos}" th:text="${f.name()} + (${st.last} ? '' : ', ')">PDF</span>.
+          Espaço livre na turma: <span th:text="${@tamanhos.formatar(uso.limiteTurma - uso.turma > 0 ? uso.limiteTurma - uso.turma : 0)}">90 MB</span>.</small>
+      </div>
+
+      <div class="field campo-largo" th:if="${t == 'VIDEO' or t == 'LINK'}">
+        <label for="url" th:text="${t == 'VIDEO'} ? 'Link do Vídeo' : 'Endereço (URL)'">Endereço</label>
+        <input class="input" id="url" name="url" type="url" maxlength="2000" th:value="${form.url}" placeholder="https://" required>
+      </div>
+
+      <div class="field campo-largo" th:if="${t == 'TEXTO'}">
+        <label for="conteudo" id="conteudo-rotulo">Texto</label>
+        <div class="editor" data-editor="conteudo" hidden>
+          <div class="editor-barra" role="toolbar" aria-label="Formatação">
+            <button type="button" data-cmd="bold" title="Negrito" aria-label="Negrito"><b>N</b></button>
+            <button type="button" data-cmd="italic" title="Itálico" aria-label="Itálico"><i>I</i></button>
+            <button type="button" data-cmd="formatBlock" data-valor="h3" title="Título" aria-label="Título">T</button>
+            <button type="button" data-cmd="formatBlock" data-valor="p" title="Parágrafo" aria-label="Parágrafo">¶</button>
+            <button type="button" data-cmd="insertUnorderedList" title="Lista" aria-label="Lista com marcadores"><svg th:replace="~{fragments/icone :: icone('list')}"></svg></button>
+            <button type="button" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada">1.</button>
+            <button type="button" data-cmd="createLink" title="Link" aria-label="Inserir link"><svg th:replace="~{fragments/icone :: icone('link')}"></svg></button>
+            <button type="button" data-cmd="removeFormat" title="Limpar formatação" aria-label="Limpar formatação"><svg th:replace="~{fragments/icone :: icone('eraser')}"></svg></button>
+          </div>
+          <div class="editor-area input" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="conteudo-rotulo"></div>
+        </div>
+        <textarea class="input textarea" id="conteudo" name="conteudo" rows="10" th:text="${form.conteudo}"></textarea>
+        <small class="dica">Negrito, itálico, títulos, listas e links. Ao colar, o texto entra sem a formatação de origem.</small>
+      </div>
+
+      <div class="acoes-form">
+        <th:block th:unless="${edicao}">
+          <button class="btn" type="submit" name="acao" value="publicar">Salvar e Publicar</button>
+          <button class="btn btn-secundario" type="submit" name="acao" value="rascunho">Salvar Como Rascunho</button>
+        </th:block>
+        <button class="btn" type="submit" th:if="${edicao}">Salvar</button>
+        <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}/conteudo(id=${turma.id})} + '#topico-' + ${topico.id}">Cancelar</a>
+      </div>
+      <p class="dica campo-largo" th:unless="${edicao}">O aluno só vê o material quando ele e o tópico estiverem publicados.</p>
+    </form>
+  </section>
+</section>
+</body>
+</html>

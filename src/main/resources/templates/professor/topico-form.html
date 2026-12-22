@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Editar Tópico</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker"><a class="more" th:href="@{/professor/turmas/{id}/conteudo(id=${turma.id})}" th:text="${turma.nome} + ' · Conteúdo'">Turma</a></div>
+      <h1>Editar Tópico</h1></div>
+  </div>
+  <section class="panel">
+    <form class="form-turma form-grade" method="post" th:action="@{/professor/turmas/{id}/conteudo/topicos/{t}/editar(id=${turma.id},t=${topico.id})}">
+      <div class="field">
+        <label for="titulo">Título</label>
+        <input class="input" id="titulo" name="titulo" maxlength="150" th:value="${topico.titulo}" required>
+      </div>
+      <div class="field">
+        <label for="descricao">Descrição <span class="dica">(opcional)</span></label>
+        <textarea class="input textarea" id="descricao" name="descricao" maxlength="500" rows="3" th:text="${topico.descricao}"></textarea>
+      </div>
+      <div class="acoes-form">
+        <button class="btn" type="submit">Salvar</button>
+        <a class="btn btn-secundario" th:href="@{/professor/turmas/{id}/conteudo(id=${turma.id})} + '#topico-' + ${topico.id}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</section>
+</body>
+</html>

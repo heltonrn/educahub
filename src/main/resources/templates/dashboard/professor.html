@@ -3,56 +3,62 @@
       th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
 <head><title>EducaHub | Dashboard do Professor</title></head>
 <body>
-<section class="content">
+<section class="content" th:with="r=${resumo}">
     <div class="heading">
-      <div><div class="kicker">Área do professor</div><h1>Dashboard</h1><p class="welcome">Bem-vindo! Acompanhe o que está acontecendo nas suas turmas.</p>
-      <p class="aviso-exemplo">Dados de exemplo (Fase 0). Os números reais chegam com turmas, materiais e simulados.</p></div>
-      <button class="btn" type="button"><span aria-hidden="true">＋</span>Nova Turma</button>
+      <div><div class="kicker">Área do Professor</div><h1>Dashboard</h1><p class="welcome">Bem-vindo! Acompanhe o que está acontecendo nas suas turmas.</p></div>
+      <a class="btn" th:href="@{/professor/turmas/nova}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Turma</a>
     </div>
 
     <div class="metrics">
-      <article class="metric"><div class="metric-icon tone-green" aria-hidden="true">▣</div><div><small>Minhas Turmas</small><strong>04</strong><em>2 regulares · 2 complementares</em></div></article>
-      <article class="metric"><div class="metric-icon tone-petrol" aria-hidden="true">♙</div><div><small>Total de Alunos</small><strong>128</strong><em>Distribuídos em turmas ativas</em></div></article>
-      <article class="metric"><div class="metric-icon tone-mustard" aria-hidden="true">☑</div><div><small>Simulados Ativos</small><strong>02</strong><em>Disponíveis para realização</em></div></article>
-      <article class="metric"><div class="metric-icon tone-green" aria-hidden="true">☷</div><div><small>Discussões no Fórum</small><strong>12</strong><em>Novas interações recentes</em></div></article>
+      <article class="metric quadro" data-quadro="prof-metrica-turmas" th:attr="data-quadro-chave=${layout?.usuarioId}"><div class="metric-icon tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div><div class="metric-texto"><div class="quadro-cabeca metric-cabeca"><small>Minhas Turmas</small><button th:replace="~{fragments/quadro :: recolher('quadro-prof-metrica-turmas')}"></button></div><div class="quadro-corpo" id="quadro-prof-metrica-turmas" data-quadro-corpo><strong th:text="${r != null} ? ${#numbers.formatInteger(r.turmasAtivas, 2)} : '00'">04</strong><em>Turmas ativas</em></div></div></article>
+      <article class="metric quadro" data-quadro="prof-metrica-alunos" th:attr="data-quadro-chave=${layout?.usuarioId}"><div class="metric-icon tone-petrol" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('users')}"></svg></div><div class="metric-texto"><div class="quadro-cabeca metric-cabeca"><small>Total de Alunos</small><button th:replace="~{fragments/quadro :: recolher('quadro-prof-metrica-alunos')}"></button></div><div class="quadro-corpo" id="quadro-prof-metrica-alunos" data-quadro-corpo><strong th:text="${r != null} ? ${#numbers.formatInteger(r.totalAlunos, 2)} : '00'">128</strong><em>Distribuídos em turmas ativas</em></div></div></article>
+      <article class="metric quadro" data-quadro="prof-metrica-simulados" th:attr="data-quadro-chave=${layout?.usuarioId}"><div class="metric-icon tone-mustard" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></div><div class="metric-texto"><div class="quadro-cabeca metric-cabeca"><small>Simulados Ativos</small><button th:replace="~{fragments/quadro :: recolher('quadro-prof-metrica-simulados')}"></button></div><div class="quadro-corpo" id="quadro-prof-metrica-simulados" data-quadro-corpo><strong th:text="${simulados != null} ? ${#numbers.formatInteger(simulados.abertos, 2)} : '00'">02</strong><em>Abertos para os alunos</em></div></div></article>
+      <article class="metric quadro" data-quadro="prof-metrica-forum" th:attr="data-quadro-chave=${layout?.usuarioId}"><div class="metric-icon tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></div><div class="metric-texto"><div class="quadro-cabeca metric-cabeca"><small>Discussões no Fórum</small><button th:replace="~{fragments/quadro :: recolher('quadro-prof-metrica-forum')}"></button></div><div class="quadro-corpo" id="quadro-prof-metrica-forum" data-quadro-corpo><strong th:text="${forumRecentes != null} ? ${#numbers.formatInteger(forumRecentes, 2)} : '00'">12</strong><em>Publicações nos últimos 7 dias</em></div></div></article>
     </div>
 
     <div class="columns">
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">▣</span>Minhas Turmas</h2><a class="more" href="#">Ver todas →</a></div>
-        <a class="row-item" href="#"><i class="row-mark tone-green"></i><div class="row-symbol tone-green" aria-hidden="true">▤</div><div class="row-info"><b>Fundamentos de Banco de Dados</b><small>Turma regular · 32 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
-        <a class="row-item" href="#"><i class="row-mark tone-petrol"></i><div class="row-symbol tone-petrol" aria-hidden="true">⌘</div><div class="row-info"><b>Programação Java</b><small>Turma regular · 28 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
-        <a class="row-item" href="#"><i class="row-mark tone-mustard"></i><div class="row-symbol tone-mustard" aria-hidden="true">✧</div><div class="row-info"><b>Revisão para Avaliações</b><small>Turma complementar · 40 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
-        <a class="row-item" href="#"><i class="row-mark tone-green"></i><div class="row-symbol tone-green" aria-hidden="true">⌗</div><div class="row-info"><b>SQL — Exercícios e Prática</b><small>Turma complementar · 28 alunos</small></div><span class="arrow" aria-hidden="true">›</span></a>
+      <section class="panel quadro" data-quadro="prof-turmas" th:attr="data-quadro-chave=${layout?.usuarioId}">
+        <div class="panel-head quadro-cabeca"><h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></span>Minhas Turmas</h2><div class="quadro-extras"><a class="more" th:href="@{/professor/turmas}">Ver Todas <svg th:replace="~{fragments/icone :: icone('arrow-right')}"></svg></a></div><button th:replace="~{fragments/quadro :: recolher('quadro-prof-turmas')}"></button></div>
+        <div class="quadro-corpo" id="quadro-prof-turmas" data-quadro-corpo>
+        <p class="tabela-vazia" th:if="${r == null or #lists.isEmpty(r.turmas)}">Nenhuma turma ativa. Crie a primeira em "Nova Turma".</p>
+        <th:block th:if="${r != null}">
+          <a class="row-item" th:each="t, st : ${r.turmas}" th:if="${st.index < 4}" th:href="@{/professor/turmas/{id}(id=${t.turma.id})}">
+            <i class="row-mark" th:classappend="${t.turma.cor.classe}"></i>
+            <div class="row-symbol" th:classappend="${t.turma.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+            <div class="row-info"><b th:text="${t.turma.nome}">Turma</b><small th:text="${t.turma.tipo.rotulo} + ' · ' + ${t.alunos} + ' aluno(s)'">Turma regular · 32 alunos</small></div>
+            <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+          </a>
+        </th:block>
+        </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">☑</span>Pendências</h2><span class="tag tone-mustard">3 aguardando</span></div>
-        <a class="row-item" href="#"><div class="row-symbol tone-mustard" aria-hidden="true">♙</div><div class="row-info"><b>Solicitações de matrícula</b><small>3 alunos aguardam aprovação</small></div><span class="arrow" aria-hidden="true">›</span></a>
-        <a class="row-item" href="#"><div class="row-symbol tone-petrol" aria-hidden="true">▤</div><div class="row-info"><b>Simulados em rascunho</b><small>1 simulado não publicado</small></div><span class="arrow" aria-hidden="true">›</span></a>
-        <a class="row-item" href="#"><div class="row-symbol tone-green" aria-hidden="true">⚑</div><div class="row-info"><b>Denúncias no fórum</b><small>Nenhuma pendente de análise</small></div><span class="arrow" aria-hidden="true">›</span></a>
+      <section class="panel quadro" data-quadro="prof-pendencias" th:attr="data-quadro-chave=${layout?.usuarioId}">
+        <div class="panel-head quadro-cabeca"><h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span>Pendências</h2><div class="quadro-extras"><span class="tag tone-mustard" th:if="${r != null and r.totalPendentes > 0}" th:text="${r.totalPendentes} + ' aguardando'">3 aguardando</span></div><button th:replace="~{fragments/quadro :: recolher('quadro-prof-pendencias')}"></button></div>
+        <div class="quadro-corpo" id="quadro-prof-pendencias" data-quadro-corpo>
+        <a class="row-item" th:href="@{/professor/solicitacoes}"><div class="row-symbol tone-mustard" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-check')}"></svg></div><div class="row-info"><b>Solicitações de Matrícula</b><small th:text="${r != null and r.totalPendentes > 0} ? ${r.totalPendentes} + ' aluno(s) aguardam aprovação' : 'Nenhuma aguardando'">3 alunos aguardam aprovação</small></div><span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span></a>
+        <a class="row-item" th:href="@{/professor/simulados}"><div class="row-symbol tone-petrol" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></div><div class="row-info"><b>Simulados em Rascunho</b><small th:text="${simulados != null and simulados.rascunhos > 0} ? ${simulados.rascunhos} + ' simulado(s) não publicado(s)' : 'Nenhum em rascunho'">1 simulado não publicado</small></div><span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span></a>
+        <a class="row-item" th:href="@{/forum}"><div class="row-symbol tone-green" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('flag')}"></svg></div><div class="row-info"><b>Denúncias no Fórum</b><small th:text="${denunciasAbertas != null and denunciasAbertas > 0} ? ${denunciasAbertas} + ' aguardando análise (veja a moderação de cada turma)' : 'Nenhuma pendente de análise'">Nenhuma pendente de análise</small></div><span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span></a>
+        </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">◷</span>Atividades Recentes</h2><a class="more" href="#">Ver histórico</a></div>
-        <div class="feed">
-          <div class="feed-item"><i class="feed-dot"></i><div><b>Material publicado</b><small>Fundamentos de Banco de Dados · há 2 horas</small></div></div>
-          <div class="feed-item"><i class="feed-dot"></i><div><b>Novo tópico no fórum</b><small>Programação Java · há 4 horas</small></div></div>
-          <div class="feed-item"><i class="feed-dot"></i><div><b>Simulado publicado</b><small>Fundamentos de Banco de Dados · ontem</small></div></div>
-          <div class="feed-item"><i class="feed-dot"></i><div><b>Novo comentário</b><small>SQL — Exercícios e Prática · ontem</small></div></div>
+      <section class="panel quadro" data-quadro="prof-atividades" th:attr="data-quadro-chave=${layout?.usuarioId}">
+        <div class="panel-head quadro-cabeca"><h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('history')}"></svg></span>Atividades Recentes</h2><div class="quadro-extras"><a class="more" th:href="@{/notificacoes}">Ver Todas</a></div><button th:replace="~{fragments/quadro :: recolher('quadro-prof-atividades')}"></button></div>
+        <div class="feed quadro-corpo" id="quadro-prof-atividades" data-quadro-corpo>
+          <p class="tabela-vazia" th:if="${atividades == null or #lists.isEmpty(atividades)}">Nenhum aviso recente.</p>
+          <div class="feed-item" th:each="n : ${atividades}"><i class="feed-dot"></i><div><b th:text="${n.titulo}">Aviso</b><small th:text="${#temporals.format(n.criadaEm.atZone(fuso), 'dd/MM HH:mm')} + (${n.texto} != null ? ' · ' + ${n.texto} : '')">Turma · há 2 horas</small></div></div>
         </div>
       </section>
     </div>
 
     <div class="lower">
-      <section class="panel">
-        <div class="panel-head"><h2 class="panel-title"><span aria-hidden="true">✧</span>Acesso Rápido</h2></div>
-        <div class="shortcuts">
-          <button class="shortcut tone-green" type="button"><span aria-hidden="true">▤</span><b>Enviar Material</b></button>
-          <button class="shortcut tone-petrol" type="button"><span aria-hidden="true">☑</span><b>Criar Simulado</b></button>
-          <button class="shortcut tone-mustard" type="button"><span aria-hidden="true">♙</span><b>Convidar Aluno</b></button>
-          <button class="shortcut tone-green" type="button"><span aria-hidden="true">⚑</span><b>Novo Comunicado</b></button>
-          <button class="shortcut tone-petrol" type="button"><span aria-hidden="true">☷</span><b>Abrir Fórum</b></button>
+      <section class="panel quadro" data-quadro="prof-acesso-rapido" th:attr="data-quadro-chave=${layout?.usuarioId}">
+        <div class="panel-head quadro-cabeca"><h2 class="panel-title"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('sparkles')}"></svg></span>Acesso Rápido</h2><button th:replace="~{fragments/quadro :: recolher('quadro-prof-acesso-rapido')}"></button></div>
+        <div class="shortcuts quadro-corpo" id="quadro-prof-acesso-rapido" data-quadro-corpo>
+          <a class="shortcut tone-green" th:href="@{/professor/turmas}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('file-text')}"></svg></span><b>Enviar Material</b></a>
+          <a class="shortcut tone-petrol" th:href="@{/professor/simulados}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('clipboard-check')}"></svg></span><b>Criar Simulado</b></a>
+          <a class="shortcut tone-mustard" th:href="@{/professor/turmas}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('user-plus')}"></svg></span><b>Convidar Aluno</b></a>
+          <a class="shortcut tone-green" th:href="@{/forum}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('megaphone')}"></svg></span><b>Novo Comunicado</b></a>
+          <a class="shortcut tone-petrol" th:href="@{/forum}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('messages-square')}"></svg></span><b>Abrir Fórum</b></a>
         </div>
       </section>
     </div>

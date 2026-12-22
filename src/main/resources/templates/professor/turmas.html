@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section.content})}">
+<head><title>EducaHub | Minhas Turmas</title></head>
+<body>
+<section class="content">
+  <div class="heading">
+    <div><div class="kicker">Área do Professor</div><h1>Minhas Turmas</h1>
+      <p class="welcome">Turmas em que você é o professor responsável.</p></div>
+    <div class="acoes-form">
+      <a class="btn" th:href="@{/professor/turmas/nova}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Turma Regular</a>
+      <a class="btn btn-secundario" th:href="@{/professor/turmas/nova(tipo=COMPLEMENTAR)}"><span aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('plus')}"></svg></span>Nova Turma Complementar</a>
+    </div>
+  </div>
+
+  <section class="panel">
+    <p class="tabela-vazia" th:if="${#lists.isEmpty(turmas)}">Você ainda não tem turmas. Crie a primeira em "Nova Turma Regular" ou "Nova Turma Complementar".</p>
+    <a class="row-item" th:each="t : ${turmas}" th:href="@{/professor/turmas/{id}(id=${t.id})}">
+      <i class="row-mark" th:classappend="${t.cor.classe}"></i>
+      <div class="row-symbol" th:classappend="${t.cor.classe}" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('graduation-cap')}"></svg></div>
+      <div class="row-info">
+        <b th:text="${t.nome}">Banco de Dados</b>
+        <small><span th:text="${t.disciplina}">Disciplina</span><span th:if="${t.codigo}" th:text="' · ' + ${t.codigo}"> · 2027/1</span>
+          · <span th:text="${alunos[t.id]} + ' aluno(s)'">32 alunos</span></small>
+      </div>
+      <span class="tag tone-petrol" th:if="${t.complementar}">Complementar</span>
+      <span class="tag tone-mustard" th:if="${t.ativa and pendentes[t.id] > 0}" th:text="${pendentes[t.id]} + ' pendente(s)'">3 pendentes</span>
+      <span class="situacao situacao-VENCIDO" th:unless="${t.ativa}">Encerrada</span>
+      <span class="arrow" aria-hidden="true"><svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg></span>
+    </a>
+  </section>
+  <div class="foot">EducaHub · Ambiente de aprendizagem</div>
+</section>
+</body>
+</html>
