@@ -124,6 +124,14 @@ Veja cada uma com mais calma. Tente responder à pergunta antes de abrir o códi
 
 Java 25, Spring Boot 4.2, Spring Security, Thymeleaf, PostgreSQL e Flyway.
 
+## Dados Fictícios e Privacidade
+
+Todos os nomes, e-mails, turmas e notas da massa de dados e das telas deste repositório são fictícios. Qualquer semelhança com
+pessoas reais é coincidência.
+
+Se você instalar o EducaHub e cadastrar pessoas reais, será responsável pelo tratamento desses dados, conforme a LGPD
+(Lei nº 13.709/2018).
+
 ## Licença
 
 O EducaHub é distribuído sob a [PolyForm Noncommercial License 1.0.0](LICENSE). Em resumo:

@@ -1,3 +1,4 @@
+-- AVISO: todos os nomes, e-mails e demais dados deste arquivo são fictícios. Qualquer semelhança com pessoas reais é coincidência.
 -- Massa de dados fictícios da Fase 4 (só no perfil dev): categorias, questões da Prof.ª Marina e dois simulados.
 -- Repetível: só insere se ainda não houver categorias e se a massa principal (prof.marina.costa) existir.
 DO $simulados$

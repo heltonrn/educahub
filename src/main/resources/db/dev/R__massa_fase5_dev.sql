@@ -1,3 +1,4 @@
+-- AVISO: todos os nomes, e-mails e demais dados deste arquivo são fictícios. Qualquer semelhança com pessoas reais é coincidência.
 -- Massa de dados fictícios da Fase 5 (só no perfil dev): uma turma complementar da Prof.ª Marina,
 -- assistentes e um bloqueio. Repetível: só insere se a massa principal existir e ainda não houver turma complementar.
 DO $fase5$

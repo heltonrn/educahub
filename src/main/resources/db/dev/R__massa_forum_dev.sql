@@ -1,3 +1,4 @@
+-- AVISO: todos os nomes, e-mails e demais dados deste arquivo são fictícios. Qualquer semelhança com pessoas reais é coincidência.
 -- Massa de dados fictícios da Fase 7 (só no perfil dev): fórum da primeira turma ativa da Prof.ª Marina,
 -- com um comunicado fixado, discussões, comentários em árvore, uma denúncia aberta e notificações.
 -- Repetível: só insere se a massa principal existir e o fórum ainda estiver vazio.

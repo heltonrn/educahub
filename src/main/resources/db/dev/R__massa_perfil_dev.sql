@@ -1,3 +1,4 @@
+-- AVISO: todos os nomes, e-mails e demais dados deste arquivo são fictícios. Qualquer semelhança com pessoas reais é coincidência.
 -- Massa de dados fictícios do perfil (só no perfil dev): a Prof.ª Marina e os 5 primeiros alunos
 -- da primeira turma regular dela ganham perfil, tecnologias, interesses, trajetória e objetivos.
 -- Repetível: só insere se a massa principal existir e nenhum perfil tiver sido criado ainda.

@@ -1,3 +1,4 @@
+-- AVISO: todos os nomes, e-mails e demais dados deste arquivo são fictícios. Qualquer semelhança com pessoas reais é coincidência.
 -- =========================================================================
 -- Massa de dados fictícios para desenvolvimento (SÓ no perfil dev).
 --
